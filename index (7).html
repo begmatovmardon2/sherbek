@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calisthenics Tracker</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#68758a;--line:#e2e8f0;--blue:#2563eb;--green:#059669}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Arial}
+header{position:relative;background:linear-gradient(120deg,#14213d,#1d4ed8);color:#fff;padding:22px 16px}
+.wrap{max-width:1120px;margin:auto;padding:0 14px}h1{font-size:25px;margin:0 0 4px}header p{margin:0;color:#dbeafe}
+main{padding:18px 0 40px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 3px 12px #17203308}
+input,select,button{font:inherit;border-radius:9px;padding:9px 10px;border:1px solid #cbd5e1;background:#fff;color:var(--ink)}
+button{background:var(--blue);border:0;color:white;font-weight:700;cursor:pointer}button.secondary{background:#e9eef7;color:#24334d}button.green{background:var(--green)}
+.date{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.timerbox{display:flex;gap:12px;align-items:center}.timer{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat .label{font-size:12px;color:var(--muted);font-weight:700}.stat strong{font-size:23px;display:block;margin-top:3px}
+.tablecard{overflow:hidden}.tablehead{display:grid;grid-template-columns:1fr 1fr;gap:12px}.side{border:1px solid var(--line);border-radius:12px;padding:13px}.side h2{font-size:18px;margin:0 0 10px}.sidehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+select{width:100%;margin:7px 0}.addrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.addrow button{white-space:nowrap;min-width:42px}.set-number{font-size:20px;font-weight:850;min-width:28px;text-align:center}.set-controls{display:flex;align-items:center;gap:8px}.setlist{min-height:38px;margin-top:10px;display:flex;flex-wrap:wrap;gap:5px}.settag{background:#eaf1ff;color:#1d4ed8;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
+.pie-row{display:flex;align-items:center;gap:14px;margin-top:12px}.pie{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) 0%,#e9eef6 0);flex:0 0 82px}.pie-inner{width:62px;height:62px;border-radius:50%;background:white;display:grid;place-items:center;font-size:15px;font-weight:850}.pie-caption{font-size:12px;color:var(--muted)}
+.section{margin-top:14px}.section h2{font-size:19px;margin:0 0 10px}.records-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.recordbox{border:1px solid var(--line);border-radius:12px;padding:12px}.recordbox h3{margin:0 0 8px;font-size:16px}.recordrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:7px;margin:7px 0;align-items:center}.recordrow input{width:100%}.recordrow button{padding:9px 10px}.recordlog{font-size:12px;color:var(--muted);margin:6px 0 10px;overflow-wrap:anywhere}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.chart{display:flex;align-items:flex-end;gap:9px;min-height:180px;overflow-x:auto;padding:10px 3px;border-bottom:1px solid var(--line)}.barcol{flex:0 0 58px;text-align:center;font-size:11px;color:var(--muted)}.bar{border-radius:6px 6px 0 0;min-height:2px}.bar.planche-bar{background:linear-gradient(#f87171,#dc2626)}.bar.front-bar{background:linear-gradient(#60a5fa,#2563eb)}.barval{font-weight:800;color:var(--ink);margin-bottom:3px}.barlabel{margin-top:5px;overflow-wrap:anywhere}
+.history{max-height:260px;overflow:auto}.histrow{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:20px;background:#eaf1ff;color:#1d4ed8}.muted{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:700px){.period-controls{grid-template-columns:1fr!important}.stats{grid-template-columns:1fr 1fr}.tablehead,.records-grid,.lower{grid-template-columns:1fr}.recordrow{grid-template-columns:minmax(0,1fr) 75px auto}h1{font-size:22px}}
+
+/* App-style visual layer */
+:root{--bg:#080f20;--card:#111c32;--ink:#edf4ff;--muted:#9aaac4;--line:#263650;--blue:#4f8cff;--green:#20c997}
+body{background:radial-gradient(ellipse at 12% 0%,#1b3763 0,transparent 38%),linear-gradient(145deg,#080f20,#0d1729 58%,#101d32);color:var(--ink);min-height:100vh;padding-bottom:28px}
+.hero{background:linear-gradient(115deg,#101b30ee,#162c50e8 60%,#203f70e8);border-bottom:1px solid #345078;padding:20px 0 32px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid #7baaff22;border-radius:50%;right:-70px;top:30px;box-shadow:0 0 0 35px #7baaff0b,0 0 0 75px #7baaff08}
+.hero-inner{position:relative;z-index:1}.brand{display:flex;gap:11px;align-items:center}.brand-icon{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#69a5ff,#654be8);display:grid;place-items:center;font-size:23px;font-weight:900;box-shadow:0 8px 25px #356ce855}.brand h1{font-size:14px;letter-spacing:2px;margin:0}.brand p{font-size:9px;letter-spacing:1.5px;color:#a9c5ee;margin:3px 0 0}.hero-right{position:absolute;right:14px;top:12px;font-size:11px;color:#c4d8f7}.live-dot{display:inline-block;width:7px;height:7px;background:#3de0a6;border-radius:50%;margin-right:6px;box-shadow:0 0 10px #3de0a6}.hero-title{margin-top:30px}.eyebrow{font-size:10px;letter-spacing:2px;color:#83b5ff;font-weight:800}.hero-title h2{font-size:clamp(27px,5vw,42px);line-height:1.08;margin:9px 0}.hero-title h2 em{font-style:normal;color:#7eafff}.hero-title p{color:#b4c5df;margin:8px 0 0}
+.app-nav{display:flex;gap:9px;padding-top:14px;padding-bottom:8px}.nav-btn{flex:1;background:#17243a;border:1px solid #2b3c58;color:#b8c8df;padding:12px;border-radius:13px}.nav-btn.active{background:linear-gradient(110deg,#2869d9,#5149c9);color:white;box-shadow:0 7px 22px #2458bd44}
+main{padding-top:12px!important}.card{background:linear-gradient(145deg,#142139,#101a2e);border:1px solid #293b58;border-radius:18px;box-shadow:0 12px 35px #02081755;padding:17px}.side,.recordbox{background:#0e192c;border-color:#293b58;border-radius:15px}.side h2,.section h2,.card h2{color:#f1f6ff}.section{margin-top:16px}.stats .card{background:linear-gradient(145deg,#172943,#111d32)}.stat strong{color:#f4f8ff}.stat .label,.muted,.pie-caption{color:#9cacc5}.date,.timerbox{background:#142139;border-color:#293b58}.date input,.timerbox button{background:#0c1729;color:#eaf2ff;border-color:#344866}.timer{color:#8cb8ff}.side select,.recordrow input,.profile-form input,.section select{background:#0b1729;color:#edf4ff;border-color:#344866}.settag{background:#1c3762;color:#a9cbff}.pie-inner{background:#142139;color:#fff}.pie{background-color:#263650}.pill{background:#203b65;color:#b8d5ff}.actions .secondary{background:#263650;color:#e4edfc}.recordrow button{background:#2869d9}.chart{border-color:#34445d}.barval{color:#eaf2ff}.histrow{border-color:#293b58}.profile-page{padding:10px 0 30px}.profile-heading{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 18px}.profile-heading h2{font-size:26px;margin:5px 0}.avatar{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#67a8ff,#6652dd);font-size:24px;font-weight:900;box-shadow:0 9px 25px #3159a966}.profile-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.profile-form h3,.bmi-card h3{margin:0 0 16px}.profile-form label{display:block;color:#b7c7df;font-size:12px;font-weight:700;margin:12px 0}.profile-form input{display:block;width:100%;margin-top:7px;padding:12px}.profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.save-profile{width:100%;padding:12px;background:linear-gradient(100deg,#2875e8,#6254df);margin:8px 0}.bmi-card{background:radial-gradient(circle at 90% 0,#294d82,#142139 60%)}.bmi-number{font-size:48px;font-weight:900;letter-spacing:-2px;margin:14px 0 0;color:#8bb9ff}.metric-pair{display:flex;gap:12px;margin-top:23px}.metric-pair div{flex:1;background:#0c192d99;padding:12px;border-radius:12px}.metric-pair span{display:block;font-size:11px;color:#9fb1cc}.metric-pair b{font-size:20px}.bmi-note{font-size:12px;color:#c0d2ed;line-height:1.5;margin-top:18px}.profile-tip{margin-top:14px;color:#bdcce2}.profile-tip p{font-size:13px;line-height:1.6;margin-bottom:0}.profile-page[hidden]{display:none!important}
+input,select{color-scheme:dark}button{transition:transform .15s,filter .15s}button:active{transform:scale(.97);filter:brightness(1.15)}
+@media(max-width:700px){.hero{padding-bottom:26px}.hero-right{font-size:0}.profile-grid{grid-template-columns:1fr}.profile-fields{gap:8px}.card{padding:14px}.stats{gap:8px}.stat strong{font-size:20px}.tablehead{gap:10px}.side{padding:12px}.app-nav{position:sticky;top:0;z-index:10;background:#0b1425ee;backdrop-filter:blur(12px);margin-top:0}.profile-heading h2{font-size:23px}}
+
+/* Keep Planche and Front Lever panels side by side on phones too */
+.tablehead{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+.tablehead>.side{min-width:0;padding:10px}
+.tablehead .sidehead{gap:4px;flex-wrap:wrap}
+.tablehead .side h2{font-size:16px}
+.tablehead .side select{min-width:0;width:100%;font-size:12px;padding:8px 5px}
+.tablehead .set-controls{gap:5px;flex-wrap:nowrap}
+.tablehead .set-controls button{min-width:32px;padding:8px 10px}
+.tablehead .set-controls .set-number{min-width:20px;font-size:18px}
+.tablehead .set-controls .muted{display:none}
+.tablehead .pie-row{gap:7px;align-items:center}
+.tablehead .pie{width:58px;height:58px;flex-basis:58px}
+.tablehead .pie-inner{width:44px;height:44px;font-size:11px}
+.tablehead .pie-caption{font-size:10px}
+@media(max-width:380px){
+ .tablehead{gap:6px!important}
+ .tablehead>.side{padding:7px}
+ .tablehead .side h2{font-size:14px}
+ .tablehead .sidehead .pill{font-size:9px;padding:3px 5px}
+ .tablehead .set-controls{gap:3px}
+ .tablehead .set-controls button{min-width:28px;padding:7px}
+ .tablehead .pie{width:48px;height:48px;flex-basis:48px}
+ .tablehead .pie-inner{width:36px;height:36px;font-size:10px}
+}
+
+#month,#filter{background:#0b1729;color:#edf4ff;border-color:#344866}#month{width:100%}.section h3{font-size:14px;margin:18px 0 6px}svg.plot{width:100%;height:auto;display:block}.plot text{fill:#9cacc5;font-size:10px}.daily-gym-chart{width:100%;overflow-x:auto;overscroll-behavior-x:contain}.daily-gym-chart svg{display:block;width:860px;max-width:none;height:auto}.daily-gym-chart .day-label{font-size:10px}.daily-gym-chart .axis-label{font-size:11px;font-weight:700}
+#themeSel,#mottoSel,#restSel{display:block;width:100%;margin-top:7px;background:#0b1729;color:#edf4ff;border-color:#344866}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}#cal button{padding:9px 0;background:transparent;border:1px solid #8884;color:inherit}#cal .work{background:#16a34a;color:#fff}#cal .off{background:#6b7280;color:#fff}
+.tablehead .set-controls button{background:var(--blue)!important;color:#fff!important;border:1px solid var(--blue)!important;box-shadow:0 0 0 2px #4f8cff33}
+.style-settings{margin-top:14px}.style-settings h3{margin:0 0 12px}.style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.style-grid label{display:block;color:#b7c7df;font-size:12px;font-weight:700}.style-grid select{display:block;width:100%;margin-top:7px;padding:12px}@media(max-width:700px){.style-grid{grid-template-columns:1fr}}
+
+.custom-exercise-card{margin-top:14px}.custom-exercise-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.custom-exercise-form label{font-size:12px;font-weight:700;color:#b7c7df}.custom-exercise-form input,.custom-exercise-form select{display:block;width:100%;margin-top:6px}.custom-exercise-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;margin-top:10px}.custom-exercise-actions select{width:100%;margin:0}.delete-exercise-btn{background:linear-gradient(135deg,#e34d62,#a91f3b);white-space:nowrap}.custom-exercise-list{margin-top:12px}.custom-exercise-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.custom-exercise-item button{padding:6px 10px;background:#a83245}@media(max-width:600px){.custom-exercise-form{grid-template-columns:1fr}.custom-exercise-actions{grid-template-columns:1fr}.delete-exercise-btn{width:100%}}
+
+/* Custom category panels: compact two-column cards like the main Planche/Front Lever panels */
+#customCategoryPanels{padding:10px!important;margin-top:12px!important}
+#customCategoryPanelList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#customCategoryPanelList>.recordbox{min-width:0;padding:10px!important;border-radius:15px!important;display:flex;flex-direction:column;gap:5px}
+#customCategoryPanelList .recordbox h3{font-size:15px!important;line-height:1.2;margin:0 0 4px!important;overflow-wrap:anywhere}
+#customCategoryPanelList .recordbox .pie{width:58px;height:58px;flex:0 0 58px}
+#customCategoryPanelList .recordbox .pie-inner{width:44px;height:44px;font-size:11px}
+#customCategoryPanelList .recordbox .pie-caption{font-size:10px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+#customCategoryPanelList .recordbox .pie-row{gap:7px;margin:4px 0}
+#customCategoryPanelList .recordbox select{font-size:12px;padding:8px 6px;margin:4px 0;width:100%;min-width:0}
+#customCategoryPanelList .recordbox .set-controls{gap:5px;flex-wrap:nowrap}
+#customCategoryPanelList .recordbox .set-controls button{min-width:32px;padding:7px 10px}
+#customCategoryPanelList .recordbox .set-number{font-size:17px;min-width:20px}
+#customCategoryPanelList .recordbox>p{font-size:10px;line-height:1.3;margin:4px 0 0}
+@media(max-width:700px){#customCategoryPanelList{grid-template-columns:repeat(2,minmax(0,1fr))!important}#customCategoryPanelList>.recordbox{padding:9px!important}}
+
+body:has(#authGate:not([hidden])){overflow:hidden}
+@media(max-width:520px){#appLanguage{right:78px!important;top:8px!important}}\n</style><style id="themeCss"></style><style>
+/* Premium interactions, presets and athlete media */
+:root{--accent-glow:#4f8cff}
+button,.card,.side,.nav-btn,.avatar,.preset-btn{transition:transform .22s ease,box-shadow .22s ease,filter .22s ease,border-color .22s ease}
+button:hover,.preset-btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 8px 22px #0004}
+button:active,.preset-btn:active{transform:scale(.95)}
+.card{animation:cardIn .48s both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes softPulse{0%,100%{box-shadow:0 0 0 0 #c9a86a22}50%{box-shadow:0 0 0 7px #c9a86a12}}
+.best-day-card{display:flex;align-items:center;gap:14px;margin:0 0 14px;border-color:#c9a86a66!important;background:linear-gradient(115deg,#211d27,#171c2c)!important}
+.best-day-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#f4dfaa,#a77b39);color:#241a0b;font-size:25px;animation:softPulse 2.6s infinite}
+.best-day-card strong{display:block;font-size:21px;margin:3px 0;color:#f5dfad}
+.avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:7px}.avatar{overflow:hidden;object-fit:cover}.avatar img{width:100%;height:100%;object-fit:cover}.upload-chip,.media-button{display:inline-block;padding:7px 11px;border-radius:9px;background:#263650;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.media-card{margin-top:14px}.media-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.media-grid>div{padding:13px;border:1px solid var(--line);border-radius:13px;min-width:0}.media-grid video{width:100%;max-height:260px;margin-top:12px;border-radius:12px;background:#000}.media-grid input[type=file]{max-width:100%;margin:10px 0}.media-grid .actions{margin-top:8px}.preset-wrap{margin-top:16px}.preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:9px}.preset-btn{min-height:68px;text-align:left;border:1px solid #ffffff22;border-radius:12px;padding:10px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}.preset-btn span{display:block;font-size:11px;opacity:.8;margin-top:4px}.style-settings select{transition:border-color .2s,box-shadow .2s}.style-settings select:focus{outline:none;box-shadow:0 0 0 3px #4f8cff33}
+@media(max-width:700px){.media-grid{grid-template-columns:1fr}.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ 
+.rank-card{margin:0 0 16px;background:linear-gradient(135deg,var(--rank-bg1,#263449),var(--rank-bg2,#101a2e));border:1px solid var(--rank-accent,#8b9bb0);box-shadow:0 0 0 1px #ffffff18,0 0 24px var(--rank-glow,#8b9bb044),inset 0 1px 0 #ffffff18;position:relative;overflow:hidden}
+.rank-card:before{content:"";position:absolute;inset:-45% auto auto -12%;width:65%;height:150%;background:radial-gradient(ellipse,var(--rank-glow,#8b9bb044),transparent 68%);pointer-events:none}
+.rank-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.rank-top h3{font-size:26px;letter-spacing:.4px;margin:5px 0;color:var(--rank-accent,#f5f8ff);text-shadow:0 0 14px var(--rank-glow,#ffffff33)}
+.rank-emblem{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;font-size:35px;color:#fff;background:linear-gradient(145deg,var(--rank-accent,#9b7655),var(--rank-deep,#61452f));border:1px solid #ffffff55;box-shadow:0 0 10px var(--rank-glow,#ffffff33),0 0 26px var(--rank-glow,#ffffff33),inset 0 1px 5px #ffffff66;filter:saturate(1.15)}
+.rank-progress{height:11px;border-radius:20px;background:#080f1d88;overflow:hidden;margin:16px 0 9px;position:relative;z-index:1;border:1px solid #ffffff18}
+.rank-progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--rank-deep,#8d9db5),var(--rank-accent,#f3c76b),#ffffff);border-radius:20px;transition:width .35s;box-shadow:0 0 14px var(--rank-glow,#ffffff66)}
+.rank-stats{display:flex;justify-content:space-between;gap:10px;font-size:13px;position:relative;z-index:1}
+.rank-stats span{color:#d3deed}
+.rank-note{font-size:11px;margin:10px 0 0;position:relative;z-index:1}
+</style></head>
+<body>
+
+<style>
+#authGate{position:fixed;inset:0;z-index:99999;background:linear-gradient(145deg,#08111f,#14243b);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit;color:#eef5ff}
+#authGate[hidden],#adminModal[hidden]{display:none!important}
+.auth-box{width:min(430px,100%);background:#101d30;border:1px solid #ffffff25;border-radius:22px;padding:25px;box-shadow:0 18px 70px #0009}
+.auth-box h2{margin:0 0 8px;font-size:25px}.auth-box p{color:#aebed2;font-size:13px;line-height:1.5}
+.auth-box label{display:block;margin:13px 0 5px;font-size:13px;color:#d8e5f5}
+.auth-box input{width:100%;padding:13px;border-radius:11px;border:1px solid #ffffff30;background:#081321;color:white;box-sizing:border-box}
+.auth-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}.auth-actions button,#adminOpen{border:0;border-radius:11px;padding:11px 15px;background:#4f8cff;color:white;font-weight:700;cursor:pointer}
+#authError{color:#ff9b9b;min-height:18px;font-size:13px;margin-top:10px}
+#adminOpen{position:fixed;z-index:9998;top:12px;right:12px;box-shadow:0 4px 18px #0004}
+#authLogout{position:absolute;z-index:20;top:8px;right:8px;border:0;border-radius:8px;padding:5px 8px;background:#26384f;color:#fff;font-size:11px;line-height:1.2;font-weight:700;opacity:.78;cursor:pointer}
+#adminModal{position:fixed;inset:0;z-index:100000;background:#020812d9;display:flex;align-items:center;justify-content:center;padding:16px}
+#adminModal .auth-box{max-height:88vh;overflow:auto;width:min(600px,100%)}
+.admin-user{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff18}
+.admin-user button{background:#8e3540;border:0;border-radius:8px;color:#fff;padding:7px 10px;cursor:pointer}
+#adminClose{float:right;background:#34465e!important}
+.auth-warning{font-size:11px!important;color:#ffcf80!important}
+</style>
+<div id="authGate">
+ <div class="auth-box">
+  <a id="purchaseLink" href="https://t.me/mardon_28" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;border-radius:12px;padding:12px 14px;margin-bottom:12px;background:linear-gradient(100deg,#16a6a1,#2788dc);color:white;font-weight:800;">🛒 Ilovani sotib olish</a>
+  <label for="loginLanguage" style="margin-top:0">Til / Language / Язык</label>
+  <select id="loginLanguage" style="width:100%;margin-bottom:14px">
+   <option value="uz">O‘zbekcha</option><option value="en">English</option><option value="ru">Русский</option>
+  </select>
+  <button id="entryAdminButton" type="button" style="width:100%;margin-bottom:18px;background:linear-gradient(100deg,#8b5cf6,#4f8cff);">⚙ Admin Panel</button>
+  <div class="eyebrow">CALISTHENICS TRACKER</div>
+  <h2>Login</h2>
+  <p>Ilovaga kirish uchun username va password kiriting.</p>
+  <div id="loginFields">
+   <label>Username</label><input id="loginUser" autocomplete="username" placeholder="Username">
+   <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+  </div>
+  <div class="auth-actions"><button id="authSubmit" type="button">Login</button></div>
+  <div id="authError"></div>
+  <p class="auth-warning">Har bir foydalanuvchining login, parol va mashg‘ulotlari Firebase Firestore bulut bazasida saqlanadi.</p>
+ </div>
+</div>
+<button id="authLogout" type="button" hidden>Chiqish</button>
+<div id="adminModal" hidden>
+ <div class="auth-box">
+  <button id="adminClose" type="button" style="float:right;background:#34465e">Yopish</button>
+  <h2>Admin Panel</h2>
+  <p>Yangi foydalanuvchi username va password yarating.</p>
+  <label>Yangi username</label><input id="newAccountUser" placeholder="Username">
+  <label>Yangi password</label><input id="newAccountPass" type="password" placeholder="Password">
+  <div class="auth-actions"><button id="createAccount" type="button">＋ User yaratish</button></div>
+  <div id="adminUsers"></div>
+  <p class="auth-warning">Admin panel orqali yaratilgan akkauntlar Firebase Firestore bazasida saqlanadi va barcha qurilmalarda ishlaydi.</p>
+ </div>
+</div>
+<script>
+(function(){
+ const AUTH_KEY="ct_auth_accounts_v1", ACTIVE_KEY="ct_auth_active_user_v1";
+ const proto=Storage.prototype;
+ const rawGet=proto.getItem, rawSet=proto.setItem, rawRemove=proto.removeItem;
+ const raw=(k)=>rawGet.call(localStorage,k);
+ const put=(k,v)=>rawSet.call(localStorage,k,v);
+ const readAuth=()=>{try{return JSON.parse(raw(AUTH_KEY)||'{"users":{}}')}catch(e){return {users:{}}}};
+ const ADMIN_PASSWORD="mardonsherbek";
+
+ let accounts=readAuth();
+ if(!accounts.users)accounts.users={};
+ Object.keys(accounts.users).forEach(u=>{if(accounts.users[u]&&accounts.users[u].role==="admin")delete accounts.users[u]});
+ put(AUTH_KEY,JSON.stringify(accounts));
+
+ const active=raw(ACTIVE_KEY);
+ const isLogged=!!(active && active!=="__locked__");
+
+ function scopedKey(k){return "ct_user_"+(raw(ACTIVE_KEY)||"__locked__")+"__"+k}
+ proto.getItem=function(k){
+   if(k===AUTH_KEY||k===ACTIVE_KEY)return rawGet.call(this,k);
+   return rawGet.call(this,scopedKey(k));
+ };
+ proto.setItem=function(k,v){
+   if(k===AUTH_KEY||k===ACTIVE_KEY)return rawSet.call(this,k,v);
+   const res = rawSet.call(this,scopedKey(k),v);
+   if(window.__firestoreSyncUserData && raw(ACTIVE_KEY) && raw(ACTIVE_KEY)!=="__locked__"){
+     if(k==="calisthenicsTrackerV2" || k==="calisthenicsAthleteProfile"){
+       window.__firestoreSyncUserData(raw(ACTIVE_KEY), k, v);
+     }
+   }
+   return res;
+ };
+ proto.removeItem=function(k){
+   if(k===AUTH_KEY||k===ACTIVE_KEY)return rawRemove.call(this,k);
+   return rawRemove.call(this,scopedKey(k));
+ };
+
+ const gate=document.getElementById("authGate");
+ const error=document.getElementById("authError");
+ const modal=document.getElementById("adminModal");
+ const logout=document.getElementById("authLogout");
+ if(isLogged){gate.hidden=true;logout.hidden=false;}
+ else{gate.hidden=false;logout.hidden=true;}
+
+ document.getElementById("authSubmit").onclick=async ()=>{
+   const u=document.getElementById("loginUser").value.trim();
+   const p=document.getElementById("loginPass").value;
+   if(!u||!p){error.textContent="Username va password kiriting.";return;}
+   error.textContent="Tekshirilmoqda...";
+   if(window.__firestoreLogin){
+     const res = await window.__firestoreLogin(u, p);
+     if(res.ok){
+       put(ACTIVE_KEY, u);
+       location.reload();
+       return;
+     }else{
+       error.textContent = res.error || "Username yoki password noto‘g‘ri.";
+       return;
+     }
+   }
+   // Fallback to localStorage if Firestore SDK is still loading or offline
+   const a=readAuth();
+   if(!a.users[u]||a.users[u].password!==p||a.users[u].role==="admin"){
+     error.textContent="Username yoki password noto‘g‘ri.";return;
+   }
+   put(ACTIVE_KEY,u);location.reload();
+ };
+
+ async function renderUsers(){
+   const box=document.getElementById("adminUsers");
+   box.textContent="Yuklanmoqda...";
+   let usersList = [];
+   if(window.__firestoreListUsers){
+     try{
+       usersList = await window.__firestoreListUsers();
+     }catch(e){
+       console.error(e);
+     }
+   }
+   if(!usersList.length){
+     const a=readAuth();
+     usersList = Object.keys(a.users).filter(u=>a.users[u]&&a.users[u].role!=="admin");
+   }
+   box.innerHTML="";
+   usersList.forEach(u=>{
+     const row=document.createElement("div");row.className="admin-user";
+     const name=document.createElement("b");name.textContent=u;
+     const del=document.createElement("button");del.textContent="O‘chirish";
+     del.onclick=async ()=>{
+       if(!confirm(u+" foydalanuvchisini o‘chirasizmi?"))return;
+       if(window.__firestoreDeleteUser){
+         await window.__firestoreDeleteUser(u);
+       }
+       const a=readAuth();
+       if(a.users[u]){delete a.users[u];put(AUTH_KEY,JSON.stringify(a));}
+       for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith("ct_user_"+u+"__"))rawRemove.call(localStorage,k);}
+       renderUsers();
+     };
+     row.append(name,del);box.appendChild(row);
+   });
+   if(!box.children.length)box.textContent="Hozircha userlar yo‘q.";
+ }
+
+ document.getElementById("entryAdminButton").onclick=()=>{
+   const pass=prompt("Admin parolini kiriting:");
+   if(pass===null)return;
+   if(pass!==ADMIN_PASSWORD){alert("Admin paroli noto‘g‘ri.");return;}
+   renderUsers();modal.hidden=false;
+ };
+ document.getElementById("adminClose").onclick=()=>modal.hidden=true;
+ document.getElementById("createAccount").onclick=async ()=>{
+   const u=document.getElementById("newAccountUser").value.trim();
+   const p=document.getElementById("newAccountPass").value;
+   if(!u||!p){alert("Username va password kiriting.");return;}
+   if(u==="__locked__"){alert("Bu username band.");return;}
+   if(window.__firestoreCreateUser){
+     const res = await window.__firestoreCreateUser(u, p);
+     if(!res.ok){alert(res.error || "Xatolik yuz berdi.");return;}
+   }
+   const a=readAuth();
+   a.users[u]={password:p,role:"user"};
+   put(AUTH_KEY,JSON.stringify(a));
+   document.getElementById("newAccountUser").value="";
+   document.getElementById("newAccountPass").value="";
+   renderUsers();
+ };
+ logout.onclick=()=>{put(ACTIVE_KEY,"");location.reload();};
+})();
+</script>
+
+<header class="hero">
+ <select id="appLanguage" aria-label="Language" style="position:absolute;top:8px;right:88px;z-index:25;width:auto;padding:5px 7px;font-size:12px;border-radius:8px">
+  <option value="uz">UZ</option><option value="en">EN</option><option value="ru">RU</option>
+ </select><div class="wrap hero-inner">
+  <div class="brand"><div class="brand-icon">C</div><div><h1>CALISTHENICS</h1><p>ATHLETE TRACKER • TRAIN SMART</p></div></div>
+  <div class="hero-right"><span class="live-dot"></span> Shaxsiy progress</div>
+  <div class="hero-title"><span class="eyebrow">YOUR TRAINING SPACE</span><h2>Har bir set —<br><em>maqsad sari qadam.</em></h2><p>Planche va Front Lever mashg‘ulotlaringni boshqar.</p></div>
+ </div></header>
+<nav class="app-nav wrap"><button class="nav-btn active" data-page="training">◈ &nbsp; Mashg‘ulot</button><button class="nav-btn" data-page="profile">◎ &nbsp; Profil</button></nav>
+<main class="wrap"> 
+ <section id="trainingPage">
+ <div class="top">
+  <div class="card date"><b>Sana:</b><input type="date" id="date"><button class="secondary" id="today">Bugun</button></div>
+  <div class="card timerbox"><div><div class="muted">Setlar orasidagi dam</div><div class="timer" id="timer">03:00</div></div><button id="start">Boshlash</button><button class="secondary" id="reset">Qayta</button></div>
+ </div>
+ <div class="stats">
+  <div class="card stat"><div class="label">Planche set</div><strong id="pc">0 / 20</strong></div>
+  <div class="card stat"><div class="label">Front Lever set</div><strong id="fc">0 / 20</strong></div>
+  <div class="card stat"><div class="label">Jami set</div><strong id="tc">0 / 40</strong></div>
+  <div class="card stat"><div class="label">Kun holati</div><strong id="status" style="font-size:18px">Boshlanmagan</strong></div>
+ </div>
+ <section class="card best-day-card" id="bestDayCard"><div class="best-day-icon">★</div><div><div class="muted">ENG YAXSHI MASHG‘ULOT KUNI</div><strong id="bestDay">Hali ma’lumot yetarli emas</strong><div class="muted" id="bestDayDetail">Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.</div></div></section>
+ <section class="card tablecard">
+  <div class="tablehead">
+   <div class="side" id="planchePanel">
+    <div class="sidehead"><h2>Planche</h2><span class="pill">20 set</span></div>
+    <select id="plancheSelect"></select>
+    <div class="addrow set-controls"><button class="secondary" id="minusP">−</button><span class="set-number" id="selectedPCount">0</span><button id="addP">+</button><span class="muted">Tanlangan mashq seti</span></div>
+    <div class="setlist" id="plancheSets"></div><div class="pie-row"><div class="pie" id="ppie"><div class="pie-inner" id="ppieText">0/20</div></div><div class="pie-caption">Planche kunlik maqsad<br><b>20 set</b></div></div>
+   </div>
+   <div class="side" id="frontPanel">
+    <div class="sidehead"><h2>Front Lever</h2><span class="pill">20 set</span></div>
+    <select id="frontSelect"></select>
+    <div class="addrow set-controls"><button class="secondary" id="minusF">−</button><span class="set-number" id="selectedFCount">0</span><button id="addF">+</button><span class="muted">Tanlangan mashq seti</span></div>
+    <div class="setlist" id="frontSets"></div><div class="pie-row"><div class="pie" id="fpie"><div class="pie-inner" id="fpieText">0/20</div></div><div class="pie-caption">Front Lever kunlik maqsad<br><b>20 set</b></div></div>
+   </div>
+  </div>
+  <p class="muted">Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.</p>
+  <section class="card section" id="customCategoryPanels" hidden><div id="customCategoryPanelList" class="records-grid"></div></section>
+ </section>
+ <div class="actions"><button class="green" id="done">Mashg‘ulot bajarildi</button><button class="secondary" id="rest">Dam kuni</button><button class="secondary" id="clear">Shu kunni tozalash</button></div>
+ <section class="card section">
+  <h2>Kunlik recordlar</h2>
+  <div class="records-grid">
+   <div class="recordbox"><h3>Planche record</h3><div id="pRecords"></div></div>
+   <div class="recordbox"><h3>Front Lever record</h3><div id="fRecords"></div></div>
+   <div class="recordbox"><h3>Gym record (reps + kg)</h3><div id="gymRecords"></div></div>
+  </div>
+  <p class="muted">Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.</p>
+ </section>
+ <section class="card section"><h2>Kunlik jami setlar</h2><input type="month" id="month" aria-label="Oy"><div id="setPlot" style="margin-top:12px"></div></section>
+ <section class="card section"><h2>Natijalar</h2>
+  <div class="period-controls" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px"><label class="muted">Davrni tanlang<select id="resultPeriod"><option value="week">Haftalik</option><option value="month" selected>Oylik</option><option value="year">Yillik</option></select></label><label class="muted">Sana / yil uchun tayanch sana<input type="date" id="resultDate"></label></div>
+  <h3>Rekordlar — har kunlik natija</h3><select id="filter"></select><div id="recPlot"></div>
+  
+  <h3>Gym mashqlari — reps va kg</h3><select id="gymKgFilter" aria-label="Gym mashqini tanlang"></select><div class="muted" style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0"><span>🔵 Reps — takrorlar soni</span><span>🟢 Kg — ko‘tarilgan vazn</span></div><h4 style="margin:8px 0">Reps — har kunlik</h4><div id="gymRepsPlot" class="daily-gym-chart"></div><h4 style="margin:14px 0 8px">Kg — har kunlik</h4><div id="gymKgPlot" class="daily-gym-chart"></div><p class="muted">Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.</p>
+  <h3>Tana vazni (kg)</h3><div id="weightPlot"></div>
+  <div class="actions"><button id="imgBtn">Grafiklarni rasm qilib yuklab olish</button></div><img id="preview" alt="Grafiklar rasmi" style="width:100%;margin-top:10px" hidden>
+ </section>
+ <section class="card section"><h2>Avtomatik xulosa</h2><div id="summary" style="line-height:1.7"></div>
+  <div class="actions"><button id="shareBtn">Ulashish kartasini yaratish</button></div><img id="sharePrev" alt="Oylik natija kartasi" style="width:100%;margin-top:10px" hidden></section>
+ <section class="card section"><h2>Kalendar</h2><div id="cal"></div><p class="muted">Yashil: mashq kuni. Kulrang: dam kuni.</p></section>
+ <section class="card section"><h2>Bajarilgan kunlar va dam kunlari</h2><div class="muted" id="daycount"></div><div class="history" id="history"></div></section>
+</section>
+ <section id="profilePage" class="profile-page" hidden>
+  <div class="profile-heading"><div><span class="eyebrow">ATHLETE PROFILE</span><h2>Sportchi profili</h2><p class="muted">Ma’lumotlaringni kiriting — ilova qurilmangda saqlaydi.</p></div><div class="avatar-wrap"><div class="avatar" id="avatar">A</div><label class="upload-chip" for="avatarFile">Rasm qo‘shish</label><input id="avatarFile" type="file" accept="image/*" hidden></div></div>
+  <div class="card rank-card" id="rankCard">
+   <div class="rank-top"><div><span class="eyebrow">MONTHLY RANK</span><h3 id="rankName">Bronze</h3><p class="muted" id="rankMonth">Current month</p></div><div class="rank-emblem" id="rankEmblem">B</div></div>
+   <div class="rank-progress"><div id="rankProgressFill"></div></div>
+   <div class="rank-stats"><b id="rankSetCount">0 sets</b><span id="rankSetGoal">0 / 0 sets</span></div>
+   <p class="muted rank-note">All recorded sets count. Rank updates automatically from this month’s training.</p>
+  </div>
+  <div class="card custom-exercise-card">
+   <h3>➕ Yangi mashq yaratish</h3>
+   <p class="muted">Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.</p>
+   <div class="custom-exercise-form">
+    <label>Mashq nomi<input id="customExerciseName" type="text" maxlength="48" placeholder="Masalan: Wide Planche Push Ups"></label>
+    <label>Kategoriya<select id="customExerciseGroup"><option value="planche">Planche</option><option value="front">Front Lever</option><option value="gym">Gym</option><option value="new">＋ Yangi kategoriya yaratish</option></select></label>
+    <label id="newCategoryWrap" hidden>Yangi kategoriya nomi<input id="newCategoryName" type="text" maxlength="30" placeholder="Masalan: Maltese"></label>
+    <label id="newCategoryGroupWrap" hidden>Yangi kategoriya qaysi bo‘limda?<select id="newCategoryGroup"><option value="planche">Planche</option><option value="front">Front Lever</option></select></label>
+    <label>Mashq turi<select id="customExerciseType"><option value="reps">Reps — record hisoblanadi</option><option value="hold">Hold — record hisoblanmaydi</option></select></label>
+   </div>
+   <div class="custom-exercise-actions"><button id="createCustomExercise" type="button">＋ Mashqni qo‘shish</button><select id="deleteExerciseSelect" aria-label="O‘chiriladigan mashqni tanlang"><option value="">O‘chiriladigan mashqni tanlang</option></select><button id="deleteSelectedExercise" class="delete-exercise-btn" type="button">🗑 Mashqni o‘chirish</button></div>
+   <div class="custom-exercise-actions"><select id="deleteCategorySelect" aria-label="O‘chiriladigan kategoriyani tanlang"><option value="">O‘chiriladigan kategoriyani tanlang</option></select><button id="deleteSelectedCategory" class="delete-exercise-btn" type="button">🗑 Kategoriyani va ichidagi mashqlarni o‘chirish</button></div>
+   <div id="customExerciseList" class="custom-exercise-list"></div>
+  </div>
+  <div class="profile-grid">
+   <div class="card profile-form">
+    <h3>Shaxsiy ma’lumotlar</h3>
+    <label>Ism yoki nickname<input id="profileName" type="text" maxlength="30" placeholder="Masalan: Athlete"></label>
+    <div class="profile-fields">
+     <label>Planche kunlik set<input id="goalP" type="number" min="1" max="100"></label>
+     <label>Front Lever kunlik set<input id="goalF" type="number" min="1" max="100"></label>
+     <label>Gym kunlik set<input id="goalGym" type="number" min="1" max="100"></label>
+     <div id="categoryGoalsWrap" style="display:contents"></div>
+     <label>Setlar orasidagi dam<select id="restSel"><option value="120">2 daqiqa</option><option value="180">3 daqiqa</option><option value="300">5 daqiqa</option></select></label>
+     <label>Vazn sanasi<input id="weightDate" type="date"></label>
+     <label>Bo‘y (sm)<input id="profileHeight" type="number" min="1" max="250" placeholder="167"></label>
+     <label>Vazn (kg)<input id="profileWeight" type="number" min="1" max="400" step="0.1" placeholder="56"></label>
+    </div>
+    <button id="saveProfile" class="save-profile">Ma’lumotlarni saqlash</button>
+    <p class="muted">Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.</p>
+   </div>
+   <div class="card bmi-card">
+    <span class="eyebrow">BODY METRICS</span><h3>Bo‘y-vazn hisoblagichi</h3>
+    <div class="bmi-number" id="bmiValue">—</div><div class="muted">BMI — tana massasi indeksi (taxminiy ko‘rsatkich)</div>
+    <div class="metric-pair"><div><span>Bo‘y</span><b id="showHeight">—</b></div><div><span>Vazn</span><b id="showWeight">—</b></div></div>
+    <p class="bmi-note" id="bmiNote">Hisoblash uchun bo‘y va vaznni kiriting.</p>
+   </div>
+  </div>
+  <div class="card media-card"><h3>Sportchi media</h3><div class="media-grid"><div><b>Profil rasmi / avatar</b><p class="muted">O‘zingizning rasmingizni yuklang.</p><label class="media-button" for="avatarFile">Rasm tanlash</label><button class="secondary" id="removeAvatar" type="button">Avatarni olib tashlash</button></div><div><b>Mashg‘ulot videosi</b><p class="muted">Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.</p><input id="videoFile" type="file" accept="video/*"><video id="profileVideo" controls playsinline hidden></video><div class="actions"><button id="downloadVideo" type="button" disabled>Videoni yuklab olish</button><button class="secondary" id="removeVideo" type="button">Videoni o‘chirish</button></div><div class="muted" id="videoStatus">Hozircha video yuklanmagan.</div></div></div></div>
+
+  <div class="card style-settings"><h3>Ko‘rinish va shaxsiy uslub</h3><div class="style-grid">
+   <label>Mavzu<select id="themeSel"></select></label><label>Rang<select id="colorSel"></select></label><label>Shior<select id="mottoSel"></select></label>
+  </div><div class="preset-wrap"><b>Tayyor dizaynlar</b><div class="preset-grid" id="presetGrid"></div></div><p class="muted">Mavzu, asosiy rang va shiorni alohida tanlang.</p></div>
+  <div class="card profile-tip"><b>Sportchi uchun eslatma</b><p>Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.</p></div>
+ </section>
+</main>
+<script>
+const names={
+ planche:[
+ ["Full Planche Push Ups","reps"],["One Leg Planche Push Ups","reps"],["Super Adv Tuck Planche Push Ups","reps"],["Adv Tuck Planche Push Ups","reps"],
+ ["Full Planche Hold","hold"],["One Leg Planche Hold","hold"],["Super Adv Tuck Planche Hold","hold"],["Adv Tuck Planche Hold","hold"]],
+ gym:[],
+ front:[
+ ["Full Front Lever Pull Ups","reps"],["One Leg Front Lever Pull Ups","reps"],["Super Adv Tuck Front Lever Pull Ups","reps"],["Adv Tuck Front Lever Pull Ups","reps"],
+ ["Full Front Lever Hold","hold"],["One Leg Front Lever Hold","hold"],["Super Adv Tuck Front Lever Hold","hold"],["Adv Tuck Front Lever Hold","hold"]]};
+const $=x=>document.getElementById(x);
+const dateISO=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem("calisthenicsTrackerV2")||"{}");
+$("date").value=dateISO(new Date());
+const profileKey="calisthenicsAthleteProfile";
+const prof=()=>JSON.parse(localStorage.getItem(profileKey)||"{}");
+function syncCustomExercises(){let p=prof();(p.customExercises||[]).forEach((e,i)=>{if(!names[e.group])return;let key=e.name;if(!names[e.group].some(x=>x[0]===key))names[e.group].push([key,e.type||"reps",true,e.category||""]);});
+ (p.hiddenExercises||[]).forEach(h=>{if(names[h.group])names[h.group]=names[h.group].filter(x=>x[0]!==h.name)});}
+syncCustomExercises();
+const goal=g=>prof()[g==="planche"?"goalP":g==="gym"?"goalGym":"goalF"]||20;
+function customCategoryKeys(){return [...new Set((prof().customExercises||[]).filter(e=>(e.category||"").trim()&&e.group!=="gym").map(e=>e.group+"::"+e.category.trim()))].sort((a,b)=>a.localeCompare(b));}
+function categoryGoal(g,cat){let p=prof();return Number(p.categoryGoals?.[g+"::"+cat])||20;}
+function renderCategoryGoals(){let wrap=$("categoryGoalsWrap");if(!wrap)return;wrap.innerHTML="";let keys=customCategoryKeys();if(!keys.length){wrap.hidden=true;return}wrap.hidden=false;keys.forEach((key,i)=>{let [g,cat]=key.split("::"),label=document.createElement("label"),input=document.createElement("input");label.textContent=cat+" kunlik set maqsadi · "+(g==="planche"?"Planche":g==="gym"?"Gym":"Front Lever");input.type="number";input.min="1";input.max="100";input.id="categoryGoal"+i;input.dataset.categoryKey=key;input.value=categoryGoal(g,cat);label.appendChild(input);wrap.appendChild(label)});}
+
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function current(){let d=$("date").value;if(!db[d])db[d]={sets:{planche:{},front:{},gym:{}},records:{planche:{},front:{},gym:{}},status:"none"};let x=db[d];x.sets=x.sets||{};x.records=x.records||{};["planche","front","gym"].forEach(g=>{x.sets[g]=x.sets[g]||{};x.records[g]=x.records[g]||{}});return x}
+function save(){localStorage.setItem("calisthenicsTrackerV2",JSON.stringify(db));render()}
+function count(g){return Object.values(current().sets[g]).reduce((s,a)=>s+a,0)}
+function baseExercises(g){return names[g].filter(([n,t,c,cat])=>!cat)}
+function setupSelect(g){$(g==="planche"?"plancheSelect":"frontSelect").innerHTML=baseExercises(g).map(([n,t],i)=>`<option value="${i}">${n}${t==="hold"?" (Hold)":""}</option>`).join("")}
+function selectedKey(g){let el=$(g==="planche"?"plancheSelect":"frontSelect");let a=baseExercises(g),i=Number(el.value);return a[Number.isInteger(i)&&a[i]?i:0][0]}
+function restoreSelection(g){let el=$(g==="planche"?"plancheSelect":"frontSelect");let saved=localStorage.getItem("selectedExercise_"+g);if(saved!==null&&baseExercises(g)[Number(saved)])el.value=saved}
+function rememberSelection(g){let el=$(g==="planche"?"plancheSelect":"frontSelect");localStorage.setItem("selectedExercise_"+g,el.value)}
+function addSet(g){let key=selectedKey(g);current().sets[g][key]=(current().sets[g][key]||0)+1;current().status="none";save()}
+function removeSet(g){let key=selectedKey(g),n=current().sets[g][key]||0;if(n<=0)return;current().sets[g][key]=n-1;if(current().sets[g][key]===0)delete current().sets[g][key];current().status="none";save()}
+function renderSets(g){let box=$(g==="planche"?"plancheSets":"frontSets");box.innerHTML="";baseExercises(g).forEach(([n,t,custom,cat])=>{let c=current().sets[g][n]||0;if(c){let tag=document.createElement("span");tag.className="settag";tag.textContent=(cat?cat+" · ":"")+n+": "+c+" set";box.appendChild(tag)}});if(!box.children.length)box.textContent="Hali set qo‘shilmagan."}
+function renderRecords(g){let box=$(g==="planche"?"pRecords":"fRecords");box.innerHTML="";names[g].filter(([n,type])=>type==="reps").forEach(([n,type])=>{let row=document.createElement("div");row.className="recordrow";let inp=document.createElement("input");inp.type="number";inp.min="0";inp.placeholder=type==="hold"?"Soniya":"Reps";inp.value=current().records[g][n]??"";let label=document.createElement("div");label.innerHTML=`<b style="font-size:13px">${n}</b><div class="muted">${type==="hold"?"Hold (soniya)":"Takror (reps)"}</div>`;let btn=document.createElement("button");btn.textContent="Saqlash";btn.onclick=()=>{let v=Number(inp.value);if(!inp.value||!Number.isFinite(v)||v<0){alert("Record qiymatini kiriting.");return}current().records[g][n]=v;save()};let y=new Date($("date").value+"T12:00");y.setDate(y.getDate()-1);let prev=db[dateISO(y)]?.records[g][n],all=Object.values(db).map(x=>x.records[g][n]).filter(v=>v!==undefined);label.insertAdjacentHTML("beforeend",`<div class="muted">Kecha: ${prev??"—"} · Eng yaxshi: ${all.length?Math.max(...all):"—"}</div>`);row.append(label,inp,btn);box.appendChild(row)})}
+function renderGymRecords(){let box=$("gymRecords");if(!box)return;box.innerHTML="";(prof().customExercises||[]).filter(e=>e.group==="gym").forEach(e=>{let row=document.createElement("div");row.className="recordrow";row.style.gridTemplateColumns="minmax(0,1fr) 65px 65px auto";let label=document.createElement("div");label.innerHTML=`<b style="font-size:13px">${e.name}</b><div class="muted">Reps / kg</div>`;let reps=document.createElement("input");reps.type="number";reps.min="0";reps.placeholder="Reps";reps.value=current().records.gym[e.name]?.reps??"";let kg=document.createElement("input");kg.type="number";kg.min="0";kg.step="0.1";kg.placeholder="kg";kg.value=current().records.gym[e.name]?.kg??"";let btn=document.createElement("button");btn.textContent="Saqlash";btn.onclick=()=>{if(!reps.value&&!kg.value){alert("Reps yoki kg qiymatini kiriting.");return}let old=current().records.gym[e.name]||{};if(reps.value)old.reps=Number(reps.value);if(kg.value)old.kg=Number(kg.value);current().records.gym[e.name]=old;save()};row.append(label,reps,kg,btn);box.appendChild(row)});if(!box.children.length)box.innerHTML='<p class="muted">Hali Gym mashqi yaratilmagan.</p>'}
+function plot(id,lines,every){let m=$("month").value,[y,mo]=m.split("-").map(Number),n=new Date(y,mo,0).getDate(),el=$(id),W=every?n*30+45:340;
+let v=lines.flatMap(l=>l[0].map(p=>p[1]));
+if(!v.length){el.innerHTML='<p class="muted">Bu oyda hali ma’lumot yo‘q.</p>';return}
+let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=1;hi+=1}
+let X=d=>30+(d-1)/(n-1)*(W-45),Y=a=>125-(a-lo)/(hi-lo)*100;
+el.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" class="plot" viewBox="0 0 ${W} 150" ${every?`style="width:${W}px;max-width:none"`:""} font-family="Arial" font-size="10" fill="#9cacc5">${[lo,(lo+hi)/2,hi].map(a=>`<line x1="30" x2="${W-15}" y1="${Y(a)}" y2="${Y(a)}" stroke="#263650"/><text x="0" y="${Y(a)+3}">${+a.toFixed(1)}</text>`).join("")}${(every?Array.from({length:n},(_,i)=>i+1):[1,5,10,15,20,25,n]).map(d=>`<text x="${X(d)}" y="145" text-anchor="middle">${d}</text>`).join("")}${lines.map(([pts,color],i)=>`<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>${pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${color}"/>${i===lines.length-1&&(every||pts.length<=16)?`<text x="${X(p[0])}" y="${Y(p[1])-7}" text-anchor="middle">${p[1]}</text>`:""}`).join("")}`).join("")}</svg>`}
+function series(src,get){let m=$("month").value;return Object.keys(src).sort().filter(d=>d.startsWith(m)).map(d=>[Number(d.slice(8)),get(src[d])]).filter(p=>p[1]!==undefined)}
+function periodRows(){
+ let mode=$("resultPeriod")?.value||"month",raw=$("resultDate")?.value||$("date").value||dateISO(new Date()),base=new Date(raw+"T12:00:00"),rows=[];
+ const iso=d=>dateISO(d);
+ if(mode==="week"){
+  let monday=new Date(base);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+  for(let i=0;i<7;i++){let d=new Date(monday);d.setDate(d.getDate()+i);rows.push({key:iso(d),label:String(d.getDate()),title:iso(d)})}
+ }else if(mode==="year"){
+  let y=base.getFullYear();for(let m=0;m<12;m++){let d=new Date(y,m,1);rows.push({key:y+"-"+String(m+1).padStart(2,"0"),label:["Yan","Fev","Mar","Apr","May","Iyun","Iyul","Avg","Sen","Okt","Noy","Dek"][m],title:y+"-"+String(m+1).padStart(2,"0"),year:y,month:m+1})}
+ }else{
+  let y=base.getFullYear(),m=base.getMonth(),n=new Date(y,m+1,0).getDate();for(let d=1;d<=n;d++){let key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");rows.push({key,label:String(d),title:key})}
+ }
+ return {mode,rows};
+}
+function periodValue(row,getter){
+ if(row.key.length===7){let prefix=row.key+"-",vals=Object.keys(db).filter(k=>k.startsWith(prefix)).map(k=>getter(db[k],k)).filter(v=>v!==undefined&&v!==null&&v!=="").map(Number).filter(Number.isFinite);return vals.length?Math.max(...vals):null}
+ let x=db[row.key];if(!x)return null;let v=getter(x,row.key);return v===undefined||v===null||v===""?null:Number(v);
+}
+function drawPeriodLine(id,rows,values,color,label,unit){
+ let el=$(id);if(!el)return;let pts=rows.map((r,i)=>({x:i,y:values[i],r})).filter(p=>p.y!==null&&Number.isFinite(p.y));
+ if(!pts.length){el.innerHTML='<p class="muted">Tanlangan davrda hali '+label.toLowerCase()+' kiritilmagan.</p>';return}
+ let W=Math.max(340,rows.length*34+54),H=190,L=38,R=14,T=18,B=38,vals=pts.map(p=>p.y),lo=0,rawHi=Math.max(...vals);if(rawHi<=0)rawHi=1;
+ // Y-o‘qi faqat butun sonlarda: reps 0,1,2,3...; kg esa 0,25,50... kabi.
+ let step=Math.max(1,Math.ceil(rawHi/4)),hi=Math.ceil(rawHi/step)*step;
+ let X=i=>L+(rows.length<=1?0:i*(W-L-R)/Math.max(1,rows.length-1)),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ let grid=Array.from({length:Math.round(hi/step)+1},(_,i)=>i*step).map(v=>{let y=Y(v);return `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#34445d"/><text x="${L-7}" y="${y+4}" text-anchor="end" fill="#9cacc5" font-size="10">${v}</text>`}).join("");
+ let labels=rows.map((r,i)=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" fill="#9cacc5" font-size="10">${r.label}</text>`).join("");
+ let path=pts.map(p=>X(p.x)+","+Y(p.y)).join(" "),marks=pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="${color}"><title>${p.r.title}: ${label} ${p.y} ${unit}</title></circle>`).join("");
+ el.innerHTML=`<div style="overflow-x:auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="display:block;width:${W}px;max-width:none;height:190px"><text x="${L}" y="12" fill="${color}" font-size="11" font-weight="bold">${label} (${unit})</text>${grid}<polyline fill="none" stroke="${color}" stroke-width="2.8" stroke-linejoin="round" points="${path}"/>${marks}${labels}</svg></div><div class="muted">${pts.map(p=>`${p.r.title}: <b>${p.y} ${unit}</b>`).join(" · ")}</div>`;
+}
+function renderChart(){
+ if(!$('resultDate').value)$('resultDate').value=$('date').value||dateISO(new Date());
+ if(!$('month').value)$('month').value=($('date').value||dateISO(new Date())).slice(0,7);
+ let {mode,rows}=periodRows(),[g,...rest]=$('filter').value.split(':'),metric=g==='gym'?rest.pop():null,n=rest.join(':');
+ let vals=rows.map(r=>periodValue(r,x=>g==='gym'?x.records.gym?.[n]?.[metric]:x.records[g]?.[n]));
+ drawPeriodLine('recPlot',rows,vals,g==='planche'?'#f87171':g==='gym'?'#20c997':'#60a5fa','Record','reps / kg');
+ let m=$('month').value,[yy,mm]=m.split('-').map(Number),today=dateISO(new Date()),days=[];
+ for(let d=1;d<=new Date(yy,mm,0).getDate();d++){let k=m+'-'+String(d).padStart(2,'0'),x=db[k];if(k<=today)days.push([d,x?sum(x.sets.planche)+sum(x.sets.front)+sum(x.sets.gym||{}):0])}
+ plot('setPlot',[[days,'#20c997']],true);let box=$('setPlot');box.style.overflowX='auto';box.scrollLeft=days.length*30-box.clientWidth+45;
+ renderGymDailyChart($('gymKgFilter').value,rows);plot('weightPlot',[[series(prof().weights||{},w=>w),'#c4a1ff']]);$('preview').hidden=$('sharePrev').hidden=true;summary();calendar();
+}
+function renderGymDailyChart(name,rows){
+ let reps=[],kgs=[];if(name){reps=rows.map(r=>periodValue(r,x=>x.records?.gym?.[name]?.reps));kgs=rows.map(r=>periodValue(r,x=>x.records?.gym?.[name]?.kg))}
+ drawPeriodLine('gymRepsPlot',rows,reps,'#3b82f6','Reps','takror');drawPeriodLine('gymKgPlot',rows,kgs,'#10b981','Kg','kg');
+}
+function summary(){let m=$("month").value,[y,mo]=m.split("-").map(Number),pm=dateISO(new Date(y,mo-2,15)).slice(0,7),now=dateISO(new Date()),lim=m===now.slice(0,7)?Number(now.slice(8)):31;
+let pick=(src,mon)=>Object.keys(src).sort().filter(d=>d.startsWith(mon)&&Number(d.slice(8))<=lim).map(d=>src[d]);
+let stat=mon=>{let a=pick(db,mon),t=a.map(x=>sum(x.sets.planche)+sum(x.sets.front));return{sets:sum(t),days:t.filter(v=>v>0).length,a}};
+let c=stat(m),p=stat(pm),out=[];
+let cmp=(label,a,b)=>out.push(!b?`${label}: <b>${a}</b> (solishtirishga ma’lumot yo‘q)`:a===b?`➖ ${label}: <b>${a}</b>, o‘zgarmagan`:`${a>b?"📈":"📉"} ${label}: <b>${b} → ${a}</b>, ${Math.abs(Math.round((a-b)/b*100))}% ${a>b?"oshgan":"kamaygan"}`);
+if(!c.days){$("summary").textContent="Bu oyda hali set yozilmagan.";return}
+cmp("Jami set",c.sets,p.sets);cmp("Mashq kunlari",c.days,p.days);
+["planche","front"].forEach(g=>names[g].forEach(([n,t])=>{if(t!=="reps")return;let best=a=>Math.max(0,...a.map(x=>x.records[g][n]||0)),a=best(c.a),b=best(p.a);if(a)cmp(n,a,b)}));
+let w=mon=>pick(prof().weights||{},mon).pop(),a=w(m),b=w(pm);if(a&&b)out.push(`⚖️ Vazn: <b>${b} → ${a} kg</b>`);
+let diff=p.sets?(c.sets-p.sets)/p.sets:0;
+if(p.sets)out.push(diff>.3?"💡 Yuklama tez oshdi. Bilak va tirsakni kuzating, dam kunini qoldirmang.":diff<-.2?"💡 Yuklama kamaydi. Dam rejalashtirilmagan bo‘lsa, haftalik mashq kunlarini belgilab oling.":"💡 Yuklama barqaror. Shu tartibni davom ettiring.");
+$("summary").innerHTML=(lim<31?`<div class="muted">O‘tgan oyning shu kunlari bilan solishtirildi (1–${lim}).</div>`:"")+out.join("<br>")}
+function renderHistory(){let el=$("history");el.innerHTML="";let dates=Object.keys(db).filter(d=>{let x=db[d];return x.status!=="none"||[x.sets,x.records].some(o=>Object.keys(o.planche||{}).length+Object.keys(o.front||{}).length+Object.keys(o.gym||{}).length)}).sort().reverse();$("daycount").textContent="Jami qayd etilgan kun: "+dates.length;dates.forEach(d=>{let x=db[d],p=Object.values(x.sets?.planche||{}).reduce((a,b)=>a+b,0),f=Object.values(x.sets?.front||{}).reduce((a,b)=>a+b,0),gy=Object.values(x.sets?.gym||{}).reduce((a,b)=>a+b,0);let txt=x.status==="rest"?"Dam kuni":x.status==="done"?"Bajarildi":p+f+count("gym")?"Jarayonda":"Boshlanmagan";let row=document.createElement("div");row.className="histrow";row.innerHTML=`<div><b>${d}</b><div class="muted">Planche ${p}/${goal("planche")} • Front Lever ${f}/${goal("front")} • Gym ${gy} set</div></div><span class="pill">${txt}</span>`;row.onclick=()=>{$("date").value=d;render()};el.appendChild(row)})}
+function refreshRecordFilter(){let el=$("filter"),old=el.value,opts=[];["planche","front"].forEach(g=>names[g].forEach(([n,t])=>{if(t==="reps")opts.push({v:g+":"+n,t:n+" · reps"})}));let gym=(prof().customExercises||[]).filter(e=>e.group==="gym");gym.forEach(e=>{opts.push({v:"gym:"+e.name+":reps",t:e.name+" · reps"},{v:"gym:"+e.name+":kg",t:e.name+" · kg"})});el.innerHTML=opts.map(o=>`<option value="${o.v}">${o.t}</option>`).join("");if(opts.some(o=>o.v===old))el.value=old;let kg=$("gymKgFilter"),prev=kg.value;kg.innerHTML=gym.map(e=>`<option value="${e.name}">${e.name}</option>`).join("");if(gym.some(e=>e.name===prev))kg.value=prev;kg.disabled=!gym.length}
+function renderCustomCategoryPanels(){
+ let cats=customCategoryKeys();if((prof().customExercises||[]).some(e=>e.group==="gym"))cats.push("gym::Gym");let wrap=$("customCategoryPanels"),list=$("customCategoryPanelList");
+ list.innerHTML="";wrap.hidden=!cats.length;
+ cats.forEach((key,idx)=>{
+  let [g,cat]=key.split("::"),items=(prof().customExercises||[]).filter(e=>g==="gym"?e.group==="gym":e.group===g&&(e.category||"").trim()===cat);
+  if(!items.length)return;
+  let card=document.createElement("div");card.className="recordbox";
+  let title=document.createElement("h3");title.textContent=cat+(g==="gym"?"":" · "+(g==="planche"?"Planche":g==="gym"?"Gym":"Front Lever"));
+  let top=document.createElement("div");top.style.cssText="display:flex;align-items:center;gap:12px;margin:10px 0";
+  let pie=document.createElement("div");pie.className="pie";
+  let inner=document.createElement("div");inner.className="pie-inner";pie.appendChild(inner);
+  let caption=document.createElement("div");caption.className="pie-caption";
+  let sel=document.createElement("select");sel.id="catSel"+idx;items.forEach(e=>{let o=document.createElement("option");o.value=e.name;o.textContent=e.name+(e.type==="hold"?" (Hold)":"");sel.appendChild(o)});
+  let row=document.createElement("div");row.className="addrow set-controls";
+  let minus=document.createElement("button");minus.className="secondary";minus.textContent="−";
+  let countEl=document.createElement("span");countEl.className="set-number";
+  let plus=document.createElement("button");plus.textContent="+";
+  let total=()=>items.reduce((n,e)=>n+(current().sets[g][e.name]||0),0);
+  let update=()=>{let t=total(),goal=categoryGoal(g,cat),v=current().sets[g][sel.value]||0,pct=Math.min(100,t/goal*100);inner.textContent=t+"/"+goal;pie.style.background=`conic-gradient(var(--blue) ${pct}%, #e9eef6 ${pct}% 100%)`;countEl.textContent=v;caption.textContent="Kategoriya jami: "+t+" / "+goal+" set · Tanlangan mashq seti";};
+  sel.onchange=update;
+  plus.onclick=()=>{let k=sel.value;if(!k)return;current().sets[g][k]=(current().sets[g][k]||0)+1;current().status="none";save()};
+  minus.onclick=()=>{let k=sel.value,v=current().sets[g][k]||0;if(v>0){current().sets[g][k]=v-1;if(!current().sets[g][k])delete current().sets[g][k];current().status="none";save()}};
+  row.append(minus,countEl,plus);top.append(pie,caption);
+  let info=document.createElement("p");info.className="muted";info.textContent="Mashqni tanlang va − / + orqali setlarni boshqaring. Kunlik maqsad profil bo‘limidan o‘zgartiriladi.";
+  card.append(title,top,sel,row,info);list.appendChild(card);update();
+ });
+}
+const monthlyRanks=[
+ {name:"Bronze",min:0},{name:"Silver",min:50},{name:"Gold",min:100},
+ {name:"Platinum",min:200},{name:"Diamond",min:300},{name:"Pro",min:450},
+ {name:"Elite",min:600},{name:"Conqueror",min:800},{name:"Monster",min:1000},
+ {name:"Legend",min:1250},{name:"GOAT",min:1500}
+];
+function renderMonthlyRank(){
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth();
+ let total=0;
+ Object.entries(db).forEach(([date,day])=>{
+  const d=new Date(date+"T00:00:00");
+  if(d.getFullYear()!==year||d.getMonth()!==month||!day||!day.sets)return;
+  let daily=0;
+  ["planche","front","gym"].forEach(g=>{daily+=Object.values(day.sets[g]||{}).reduce((a,v)=>a+(Number(v)||0),0)});
+  total+=daily;
+ });
+ let index=0;
+ monthlyRanks.forEach((r,i)=>{if(total>=r.min)index=i;});
+ const rank=monthlyRanks[index].name;
+ const next=index===10?1500:monthlyRanks[index+1].min;
+ const previous=monthlyRanks[index].min;
+ const progress=index===10?1:Math.max(0,Math.min(1,(total-previous)/(next-previous)));
+ const rankLooks={
+  Bronze:{emoji:"🥉",accent:"#d99a62",deep:"#75452d",bg1:"#382719",bg2:"#17131a",glow:"#d99a6266"},
+  Silver:{emoji:"🥈",accent:"#dce6f2",deep:"#71849b",bg1:"#283746",bg2:"#111a27",glow:"#dce6f277"},
+  Gold:{emoji:"🥇",accent:"#ffd45c",deep:"#a66a12",bg1:"#443313",bg2:"#1b1720",glow:"#ffd45c88"},
+  Platinum:{emoji:"💠",accent:"#7de8e7",deep:"#267e91",bg1:"#153b49",bg2:"#101b2c",glow:"#7de8e788"},
+  Diamond:{emoji:"💎",accent:"#8ccfff",deep:"#326bb4",bg1:"#17375c",bg2:"#111a35",glow:"#69baff99"},
+  Pro:{emoji:"⚡",accent:"#b6a0ff",deep:"#6847bb",bg1:"#30204e",bg2:"#17152e",glow:"#a78bfa99"},
+  Elite:{emoji:"🔥",accent:"#ff9b65",deep:"#c34435",bg1:"#4b211f",bg2:"#1c1725",glow:"#ff754d99"},
+  Conqueror:{emoji:"🛡️",accent:"#f3d18a",deep:"#98713b",bg1:"#41351f",bg2:"#1a1a24",glow:"#f3d18a99"},
+  Monster:{emoji:"👹",accent:"#9be879",deep:"#39834d",bg1:"#1e432d",bg2:"#111d25",glow:"#83e36c99"},
+  Legend:{emoji:"🏆",accent:"#ffcf70",deep:"#bd7d27",bg1:"#493018",bg2:"#201729",glow:"#ffc45caa"},
+  GOAT:{emoji:"👑",accent:"#fff0a6",deep:"#b77b19",bg1:"#554016",bg2:"#21172c",glow:"#ffe16aaa"}
+ };
+ const look=rankLooks[rank],card=$("rankCard");
+ card.style.setProperty("--rank-accent",look.accent);card.style.setProperty("--rank-deep",look.deep);
+ card.style.setProperty("--rank-bg1",look.bg1);card.style.setProperty("--rank-bg2",look.bg2);card.style.setProperty("--rank-glow",look.glow);
+ card.dataset.rank=rank.toLowerCase();
+ $("rankName").textContent=rank;
+ $("rankMonth").textContent=now.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ $("rankEmblem").textContent=look.emoji;
+ $("rankSetCount").textContent=total+" sets";
+ $("rankSetGoal").textContent=index===10?"1500 / 1500 sets":total+" / "+next+" sets";
+ $("rankProgressFill").style.width=(progress*100)+"%";
+}
+function render(){renderMonthlyRank();let hidden=prof().hiddenBaseCategories||[];$("planchePanel").hidden=hidden.includes("planche");$("frontPanel").hidden=hidden.includes("front");let p=count("planche"),f=count("front"),gp=goal("planche"),gf=goal("front");
+document.querySelectorAll(".tablehead>.side").forEach((el,i)=>{let t=(i?gf:gp)+" set";el.querySelector(".pill").textContent=t;el.querySelector(".pie-caption b").textContent=t});$("pc").textContent=p+" / "+gp;$("fc").textContent=f+" / "+gf;$("tc").textContent=p+f+" / "+(gp+gf);
+let pk=selectedKey("planche"),fk=selectedKey("front");$("selectedPCount").textContent=current().sets.planche[pk]||0;$("selectedFCount").textContent=current().sets.front[fk]||0;
+let pp=Math.min(100,p/gp*100),fp=Math.min(100,f/gf*100);$("ppie").style.background=`conic-gradient(var(--blue) ${pp}%, #e9eef6 ${pp}% 100%)`;$("fpie").style.background=`conic-gradient(var(--green) ${fp}%, #e9eef6 ${fp}% 100%)`;$("ppieText").textContent=p+"/"+gp;$("fpieText").textContent=f+"/"+gf;let s=current().status;$("status").textContent=s==="done"?"Bajarildi":s==="rest"?"Dam kuni":p+f+count("gym")?"Jarayonda":"Boshlanmagan";renderSets("planche");renderSets("front");renderRecords("planche");renderRecords("front");renderGymRecords();renderCustomCategoryPanels();renderChart();renderHistory();if(typeof bestTrainingDay==="function")bestTrainingDay()}
+function renderCustomExerciseList(){
+ let el=$("customExerciseList"),picker=$("deleteExerciseSelect"),catPicker=$("deleteCategorySelect");if(!el||!picker||!catPicker)return;
+ let p=prof(),custom=p.customExercises||[],old=picker.value,oldCat=catPicker.value;
+ picker.innerHTML='<option value="">O‘chiriladigan mashqni tanlang</option>';
+ catPicker.innerHTML='<option value="">O‘chiriladigan kategoriyani tanlang</option>';
+ const categories=[...new Set(custom.filter(e=>(e.category||"").trim()).map(e=>e.group+"::"+e.category.trim()))].sort((a,b)=>a.localeCompare(b));
+ ["planche","front"].forEach(g=>{let opt=document.createElement("option");opt.value="base::"+g;let hidden=(p.hiddenBaseCategories||[]).includes(g);opt.textContent=(g==="planche"?"Planche":g==="gym"?"Gym":"Front Lever")+(hidden?" (qayta tiklash)":" (o‘chirish)");catPicker.appendChild(opt)});
+ categories.forEach(key=>{let [g,cat]=key.split("::"),count=custom.filter(e=>e.group===g&&(e.category||"").trim()===cat).length;let opt=document.createElement("option");opt.value=key;opt.textContent=cat+" · "+(g==="planche"?"Planche":g==="gym"?"Gym":"Front Lever")+" ("+count+" ta mashq)";catPicker.appendChild(opt)});
+ if([...catPicker.options].some(o=>o.value===oldCat))catPicker.value=oldCat;
+ $("deleteSelectedCategory").textContent=catPicker.value.startsWith("base::")&&((p.hiddenBaseCategories||[]).includes(catPicker.value.split("::")[1]))?"↩ Kategoriyani qayta tiklash":"🗑 Kategoriyani o‘chirish";
+ catPicker.onchange=()=>{$("deleteSelectedCategory").textContent=catPicker.value.startsWith("base::")&&((p.hiddenBaseCategories||[]).includes(catPicker.value.split("::")[1]))?"↩ Kategoriyani qayta tiklash":"🗑 Kategoriyani o‘chirish"};
+ ["planche","front","gym"].forEach(g=>names[g].forEach(([n,t])=>{let opt=document.createElement("option");opt.value=g+"::"+n;opt.textContent=(g==="planche"?"Planche":g==="gym"?"Gym":"Front Lever")+" — "+n+(t==="hold"?" (Hold)":"");picker.appendChild(opt)}));
+ if([...picker.options].some(o=>o.value===old))picker.value=old;
+ el.innerHTML=custom.length?"":"<p class=\"muted\">Hali maxsus mashq qo‘shilmagan.</p>";
+ custom.forEach(e=>{let row=document.createElement("div");row.className="custom-exercise-item";let info=document.createElement("div"),title=document.createElement("b"),detail=document.createElement("div");title.textContent=e.name;detail.className="muted";detail.textContent=(e.group==="planche"?"Planche":e.group==="gym"?"Gym":"Front Lever")+" · "+(e.type==="hold"?"Hold — record yo‘q":"Reps — record bor")+(e.category?" · "+e.category:"");info.append(title,detail);row.append(info);el.appendChild(row)});
+ $("deleteSelectedExercise").disabled=picker.options.length<=1;picker.disabled=picker.options.length<=1;
+ $("deleteSelectedCategory").disabled=catPicker.options.length<=1;catPicker.disabled=catPicker.options.length<=1;
+}
+$("customExerciseGroup").addEventListener("change",()=>{let isNew=$("customExerciseGroup").value==="new",isGym=$("customExerciseGroup").value==="gym";$("newCategoryWrap").hidden=!isNew;$("newCategoryGroupWrap").hidden=!isNew;let type=$("customExerciseType");type.disabled=isGym;if(isGym)type.value="reps";});
+$("deleteSelectedExercise").onclick=()=>{let val=$("deleteExerciseSelect").value;if(!val){alert("Avval o‘chiriladigan mashqni tanlang.");return}let [g,...parts]=val.split("::"),name=parts.join("::");if(!confirm('“'+name+'” mashqi ro‘yxatdan o‘chirilsinmi? Eski mashg‘ulot tarixidagi yozuvlar saqlanadi.'))return;let p=prof();p.hiddenExercises=p.hiddenExercises||[];if(!p.hiddenExercises.some(h=>h.group===g&&h.name===name))p.hiddenExercises.push({group:g,name});p.customExercises=(p.customExercises||[]).filter(e=>!(e.group===g&&e.name===name));localStorage.setItem(profileKey,JSON.stringify(p));names[g]=names[g].filter(x=>x[0]!==name);if(g!=="gym"){setupSelect(g);$(g==="planche"?"plancheSelect":"frontSelect").value="0";}renderCustomExerciseList();render()};
+$("deleteSelectedCategory").onclick=()=>{
+ let key=$("deleteCategorySelect").value;
+ if(!key){alert("Avval o‘chiriladigan kategoriyani tanlang.");return}
+ let p=prof();p.hiddenExercises=p.hiddenExercises||[];
+ if(key.startsWith("base::")){
+  let g=key.split("::")[1],label=g==="planche"?"Planche":"Front Lever";
+  p.hiddenBaseCategories=p.hiddenBaseCategories||[];
+  if(p.hiddenBaseCategories.includes(g)){
+   p.hiddenBaseCategories=p.hiddenBaseCategories.filter(x=>x!==g);
+   localStorage.setItem(profileKey,JSON.stringify(p));renderCustomExerciseList();render();return;
+  }
+  if(!confirm(label+" kategoriyasi mashg‘ulot sahifasidan yashirilsinmi? Keyin shu ro‘yxatdan qayta tiklashingiz mumkin."))return;
+  p.hiddenBaseCategories.push(g);
+  localStorage.setItem(profileKey,JSON.stringify(p));
+ }else{
+  let [g,cat]=key.split("::"),items=(p.customExercises||[]).filter(e=>e.group===g&&(e.category||"").trim()===cat);
+  if(!confirm('“'+cat+'” kategoriyasi va uning ichidagi '+items.length+' ta mashq o‘chirilsinmi? Eski mashg‘ulot tarixi saqlanadi.'))return;
+  items.forEach(e=>{if(!p.hiddenExercises.some(h=>h.group===e.group&&h.name===e.name))p.hiddenExercises.push({group:e.group,name:e.name})});
+  p.customExercises=(p.customExercises||[]).filter(e=>!(e.group===g&&(e.category||"").trim()===cat));
+  names[g]=names[g].filter(x=>!items.some(e=>e.name===x[0]));if(g!=="gym"){setupSelect(g);$(g==="planche"?"plancheSelect":"frontSelect").value="0";}
+ }
+ localStorage.setItem(profileKey,JSON.stringify(p));refreshRecordFilter();renderCategoryGoals();renderCustomExerciseList();render();
+};
+$("createCustomExercise").onclick=()=>{let name=$("customExerciseName").value.trim(),choice=$("customExerciseGroup").value,isNew=choice==="new",group=isNew?$("newCategoryGroup").value:choice,type=group==="gym"?"reps":$("customExerciseType").value,category=isNew?$("newCategoryName").value.trim():(group==="gym"?"Gym":"");if(!name){alert("Mashq nomini kiriting.");return}if(isNew&&!category){alert("Yangi kategoriya nomini kiriting.");return}if(names[group].some(x=>x[0].toLowerCase()===name.toLowerCase())){alert("Bu mashq mavjud.");return}let p=prof();p.customExercises=p.customExercises||[];p.customExercises.push({name,group,type,category});localStorage.setItem(profileKey,JSON.stringify(p));names[group].push([name,type,true,category]);if(group!=="gym")setupSelect(group);refreshRecordFilter();renderCustomExerciseList();renderCategoryGoals();renderCustomCategoryPanels();refreshRecordFilter();$("customExerciseName").value="";$("newCategoryName").value="";$("customExerciseGroup").value="planche";$("customExerciseGroup").dispatchEvent(new Event("change"));render();alert("Mashq qo‘shildi!")};
+setupSelect("planche");setupSelect("front");
+refreshRecordFilter();
+restoreSelection("planche");restoreSelection("front");
+$("addP").onclick=()=>addSet("planche");$("addF").onclick=()=>addSet("front");$("minusP").onclick=()=>removeSet("planche");$("minusF").onclick=()=>removeSet("front");
+$("plancheSelect").onchange=()=>{rememberSelection("planche");render()};$("frontSelect").onchange=()=>{rememberSelection("front");render()};$("date").onchange=()=>{$("month").value="";if($("resultDate"))$("resultDate").value=$("date").value;render()};$("month").onchange=renderChart;$("filter").onchange=renderChart;$("gymKgFilter").onchange=renderChart;$("resultPeriod").onchange=renderChart;$("resultDate").onchange=renderChart;
+$("today").onclick=()=>{$("date").value=dateISO(new Date());$("month").value="";render()};
+$("done").onclick=()=>{if(!count("planche")&&!count("front")&&!count("gym")){alert("Avval set qo‘shing.");return}current().status="done";save()};
+$("rest").onclick=()=>{if((count("planche")||count("front")||count("gym"))&&!confirm("Setlar bor. Shunga qaramay dam kuni qilinsinmi?"))return;current().status="rest";save()};
+$("clear").onclick=()=>{let d=$("date").value;if(confirm(d+" sanasidagi ma’lumotlar o‘chirilsinmi?")){delete db[d];save()}};
+const restTime=()=>prof().rest||180;
+let sec=restTime(),tick=null,end=0;function show(){$("timer").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function stop(){clearInterval(tick);tick=null}
+function resetTimer(){stop();sec=restTime();show();$("start").textContent="Boshlash"}
+function step(){sec=Math.max(0,Math.ceil((end-Date.now())/1000));show();if(!sec){stop();$("start").textContent="Qayta boshlash";navigator.vibrate?.([400,200,400]);setTimeout(()=>alert("Dam tugadi!"),50)}}
+$("start").onclick=()=>{if(tick){sec=Math.max(1,Math.ceil((end-Date.now())/1000));stop();show();$("start").textContent="Davom ettirish";return}if(sec<=0)sec=restTime();end=Date.now()+sec*1000;$("start").textContent="Pauza";tick=setInterval(step,250)};
+$("reset").onclick=resetTimer;
+show();render();
+function loadProfile(){let p=JSON.parse(localStorage.getItem(profileKey)||"{}");renderCategoryGoals();$("profileName").value=p.name||"";$("profileHeight").value=p.height||"";$("profileWeight").value=p.weight||"";$("goalP").value=p.goalP||20;$("goalF").value=p.goalF||20;$("goalGym").value=p.goalGym||20;$("weightDate").value=dateISO(new Date());$("restSel").value=restTime();$("themeSel").value=p.theme||0;$("colorSel").value=p.color||0;$("mottoSel").value=p.motto||0;applyStyle();renderProfile()}
+function renderProfile(){let name=$("profileName").value.trim();let h=Number($("profileHeight").value),w=Number($("profileWeight").value);if(typeof paintAvatar==="function")paintAvatar();else $("avatar").textContent=(name||"A").charAt(0).toUpperCase();$("showHeight").textContent=h>0?h+" sm":"—";$("showWeight").textContent=w>0?w+" kg":"—";if(h>0&&w>0){let bmi=w/((h/100)**2);$("bmiValue").textContent=bmi.toFixed(1);$("bmiNote").textContent="Hisoblangan BMI: "+bmi.toFixed(1)+". Bu taxminiy matematik ko‘rsatkich; mushak massasi ko‘p sportchilarda tana tarkibini to‘liq ko‘rsatmaydi."}else{$("bmiValue").textContent="—";$("bmiNote").textContent="Hisoblash uchun bo‘y va vaznni kiriting."}}
+$("saveProfile").onclick=()=>{let h=Number($("profileHeight").value),w=Number($("profileWeight").value),gp=Number($("goalP").value),gf=Number($("goalF").value),gg=Number($("goalGym").value),d=$("weightDate").value;
+if((h&&(h<1||h>250))||(w&&(w<1||w>400))||![gp,gf,gg].every(x=>Number.isInteger(x)&&x>=1&&x<=100)){alert("Kiritilgan qiymatlarni tekshiring.");return}
+let weights=prof().weights||{};if(w&&d)weights[d]=w;
+let oldProfile=prof(),categoryGoals={...(oldProfile.categoryGoals||{})},validCategoryGoals=true;document.querySelectorAll("[data-category-key]").forEach(inp=>{let v=Number(inp.value);if(!Number.isInteger(v)||v<1||v>100)validCategoryGoals=false;else categoryGoals[inp.dataset.categoryKey]=v});if(!validCategoryGoals){alert("Yangi kategoriya kunlik set maqsadi 1 dan 100 gacha bo‘lishi kerak.");return}localStorage.setItem(profileKey,JSON.stringify({...oldProfile,categoryGoals,name:$("profileName").value.trim(),height:h||"",weight:w||"",goalP:gp,goalF:gf,goalGym:gg,weights,rest:Number($("restSel").value),theme:Number($("themeSel").value),color:Number($("colorSel").value),motto:Number($("mottoSel").value)}));applyStyle();if(!tick)resetTimer();renderProfile();render();alert("Profil saqlandi!")};
+["profileName","profileHeight","profileWeight"].forEach(id=>$(id).addEventListener("input",renderProfile));
+document.querySelectorAll(".nav-btn").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",x===btn));let profile=btn.dataset.page==="profile";$("trainingPage").hidden=profile;$("profilePage").hidden=!profile;window.scrollTo({top:0,behavior:"smooth"})});
+const themes=[["Tungi ko‘k","#080f20","#142139","#4f8cff"],["Qora","#000000","#161616","#737373"],["Olov","#1a0906","#2b120d","#ea580c"],["O‘rmon","#06140d","#0e2418","#16a34a"],["Binafsha","#110a24","#1f1440","#8b5cf6"],["Qizil","#19060a","#2e0d14","#e11d48"],["Okean","#04161b","#0a2a33","#0891b2"],["Champagne Gold","#111019","#211d27","#c9a86a"],["Pushti","#1c0815","#331026","#db2777"],["Po‘lat","#10151c","#1f2937","#64748b"]];
+const colors=[["Moviy","#4f8cff"],["Binafsha","#8b5cf6"],["Yashil","#16a34a"],["Qizil","#e11d48"],["To‘q sariq","#ea580c"],["Havorang","#0891b2"],["Champagne","#c9a86a"],["Pushti","#db2777"],["Oq","#e2e8f0"],["Kulrang","#94a3b8"],["Zumrad","#10b981"],["Indigo","#6366f1"]];
+const mottos=[["Har bir set","maqsad sari qadam."],["Bugungi mehnat","ertangi kuch."],["Og‘riq o‘tadi","natija qoladi."],["Kecha qilganingdan","bugun bittaga ko‘p qil."],["Intizom","kayfiyatdan kuchli."],["Sekin bo‘lsa ham","to‘xtama."],["Tanang qila oladi","ongingni ishontir."],["Bahona emas","bitta set."],["Kuch sovg‘a emas","u mashqda yig‘iladi."],["Raqibing bitta","kechagi o‘zing."],["Harakatda baraka","natijada mehnat izi."],["Maqsadni unutma","har kuni oldinga yur."],["Bugun boshlagin","ertaga kech bo‘lmasin."],["Kichik qadamlar","katta natijalar."],["Chegara yo‘q","faqat sabr va mehnat."],["O‘zingga ishon","rejangga amal qil."],["G‘alaba avval","ongda boshlanadi."],["Kuchli bo‘l","kamtar qol."],["Bir kun emas","har kuni mehnat."],["Natija kutma","uni yarat."]];
+function applyStyle(){let p=prof(),[,bg,card]=themes[p.theme||0],ac=colors[p.color||0][1],m=mottos[p.motto||0];
+$("themeCss").textContent=`body,.hero{background:${bg}}:root{--accent-glow:${ac}}.card,.stats .card,.bmi-card{background:${card};border-color:${ac}55}.side,.recordbox,.metric-pair div{background:${bg};border-color:${ac}55}button,.recordrow button,.nav-btn.active,.save-profile,.brand-icon,.avatar{background:linear-gradient(135deg,${ac},color-mix(in srgb, ${ac} 72%, #ffffff))}button.secondary,.actions .secondary,.nav-btn{background:${card}}input,select,.side select,.recordrow input,.profile-form input,.section select,#month,#filter,#themeSel,#mottoSel,#restSel{background:${bg};border-color:${ac}77}.hero-title h2 em,.timer,.eyebrow,.bmi-number{color:${ac}}.app-nav{background:${bg}}.best-day-card{border-color:${ac}88!important}.best-day-icon{background:linear-gradient(135deg,#f4dfaa,#a77b39)!important}`;
+document.querySelector(".hero-title h2").innerHTML=m[0]+" —<br><em>"+m[1]+"</em>"}
+$("themeSel").innerHTML=themes.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("");
+$("mottoSel").innerHTML=mottos.map((m,i)=>`<option value="${i}">${m.join(" — ")}</option>`).join("");
+$("colorSel").innerHTML=colors.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
+["themeSel","colorSel","mottoSel"].forEach(id=>$(id).addEventListener("change",()=>{let p=prof();p.theme=Number($("themeSel").value);p.color=Number($("colorSel").value);p.motto=Number($("mottoSel").value);localStorage.setItem(profileKey,JSON.stringify(p));applyStyle()}));
+function calendar(){let m=$("month").value,[y,mo]=m.split("-").map(Number),el=$("cal");el.innerHTML=["Du","Se","Ch","Pa","Ju","Sh","Ya"].map(d=>`<b>${d}</b>`).join("")+"<span></span>".repeat((new Date(y,mo-1,1).getDay()+6)%7);
+for(let d=1;d<=new Date(y,mo,0).getDate();d++){let k=m+"-"+String(d).padStart(2,"0"),x=db[k],b=document.createElement("button");b.textContent=d;b.className=x?.status==="rest"?"off":x&&sum(x.sets.planche)+sum(x.sets.front)?"work":"";b.onclick=()=>{$("date").value=k;render();window.scrollTo({top:0,behavior:"smooth"})};el.appendChild(b)}}
+$("shareBtn").onclick=()=>{let p=prof(),[,bg,card,ac]=themes[p.theme||0],c=document.createElement("canvas");c.width=1080;c.height=1920;let x=c.getContext("2d"),y=130;
+x.fillStyle=bg;x.fillRect(0,0,1080,1920);x.fillStyle=card;x.fillRect(40,40,1000,1840);
+let write=(text,size,color)=>{x.font=`bold ${size}px Arial`;x.fillStyle=color;let line="";for(let w of text.split(" ")){if(line&&x.measureText(line+w).width>900){x.fillText(line,90,y);y+=size*1.4;line=""}line+=w+" "}x.fillText(line,90,y);y+=size*1.6};
+write((p.name||"Athlete")+" · "+$("month").value,48,ac);write(mottos[p.motto||0].join(" — "),40,"#fff");y+=40;
+let total=Object.keys(db).filter(k=>k.startsWith($("month").value)).reduce((a,k)=>a+sum(db[k].sets.planche)+sum(db[k].sets.front),0);
+write(String(total),200,ac);y-=90;write("jami set",44,"#fff");y+=40;
+$("summary").innerText.split("\n").filter(Boolean).slice(0,12).forEach(t=>write(t,34,"#e5e7eb"));
+let url=c.toDataURL("image/png");$("sharePrev").src=url;$("sharePrev").hidden=false;let a=document.createElement("a");a.href=url;a.download="natija-"+$("month").value+".png";document.body.appendChild(a);a.click();a.remove()};
+
+// Ready-made visual presets
+const presets=[{name:"Midnight Gold",theme:7,color:0,motto:4,desc:"Premium champagne"},{name:"Royal Purple",theme:4,color:1,motto:16,desc:"Elite violet"},{name:"Ocean Blue",theme:6,color:0,motto:9,desc:"Clean blue"},{name:"Forest Elite",theme:3,color:10,motto:5,desc:"Emerald green"},{name:"Crimson Power",theme:5,color:3,motto:2,desc:"Bold red"},{name:"Arctic Silver",theme:9,color:8,motto:0,desc:"Minimal silver"},{name:"Neon Energy",theme:1,color:11,motto:7,desc:"Modern indigo"},{name:"Sunset",theme:2,color:4,motto:13,desc:"Warm orange"}];
+function saveStylePrefs(){let p=prof();p.theme=Number($("themeSel").value);p.color=Number($("colorSel").value);p.motto=Number($("mottoSel").value);localStorage.setItem(profileKey,JSON.stringify(p));applyStyle()}
+$("presetGrid").innerHTML=presets.map((p,i)=>`<button class="preset-btn" data-preset="${i}" style="--p1:${themes[p.theme][1]};--p2:${themes[p.theme][2]}">${p.name}<span>${p.desc}</span></button>`).join("");
+document.querySelectorAll(".preset-btn").forEach(b=>b.onclick=()=>{let q=presets[Number(b.dataset.preset)];$("themeSel").value=q.theme;$("colorSel").value=q.color;$("mottoSel").value=q.motto;saveStylePrefs();b.animate([{transform:"scale(.96)"},{transform:"scale(1)"}],{duration:220})});
+// Profile photo stored locally as a compressed data URL
+let avatarData="";try{avatarData=prof().avatar||""}catch(e){}
+function paintAvatar(){let el=$("avatar"),name=$("profileName").value.trim()||"A";el.innerHTML="";if(avatarData){let im=document.createElement("img");im.src=avatarData;im.alt="Sportchi avatari";el.appendChild(im)}else el.textContent=name.charAt(0).toUpperCase()}
+function storeAvatar(data){avatarData=data;let p=prof();p.avatar=data;localStorage.setItem(profileKey,JSON.stringify(p));paintAvatar()}
+$("avatarFile").addEventListener("change",e=>{let f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Rasm faylini tanlang.");return}let reader=new FileReader();reader.onload=()=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas"),scale=Math.min(1,600/Math.max(im.width,im.height));c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext("2d").drawImage(im,0,0,c.width,c.height);storeAvatar(c.toDataURL("image/jpeg",.82))};im.src=reader.result};reader.readAsDataURL(f)});
+$("removeAvatar").onclick=()=>{storeAvatar("");$("avatarFile").value=""};
+// IndexedDB keeps video files out of localStorage limits
+let videoDBPromise=new Promise((resolve,reject)=>{let req=indexedDB.open("CalisthenicsAthleteMedia",1);req.onupgradeneeded=()=>req.result.createObjectStore("media");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+async function saveVideo(file){let dbx=await videoDBPromise;return new Promise((resolve,reject)=>{let tx=dbx.transaction("media","readwrite");tx.objectStore("media").put(file,"profileVideo");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function getVideo(){let dbx=await videoDBPromise;return new Promise((resolve,reject)=>{let r=dbx.transaction("media").objectStore("media").get("profileVideo");r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
+async function deleteVideo(){let dbx=await videoDBPromise;return new Promise((resolve,reject)=>{let tx=dbx.transaction("media","readwrite");tx.objectStore("media").delete("profileVideo");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+let videoBlob=null,videoUrl=null;async function showSavedVideo(){videoBlob=await getVideo();if(videoUrl)URL.revokeObjectURL(videoUrl);if(videoBlob){videoUrl=URL.createObjectURL(videoBlob);$("profileVideo").src=videoUrl;$("profileVideo").hidden=false;$("downloadVideo").disabled=false;$("videoStatus").textContent=videoBlob.name||"Video saqlandi"}else{$("profileVideo").hidden=true;$("downloadVideo").disabled=true;$("videoStatus").textContent="Hozircha video yuklanmagan."}}
+$("videoFile").addEventListener("change",async e=>{let f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("video/")){alert("Video faylini tanlang.");return}try{await saveVideo(f);await showSavedVideo()}catch(err){alert("Videoni saqlab bo‘lmadi. Boshqa fayl tanlab ko‘ring.")}});
+$("downloadVideo").onclick=()=>{if(!videoUrl||!videoBlob)return;let a=document.createElement("a");a.href=videoUrl;a.download=videoBlob.name||"mashgulot-video";document.body.appendChild(a);a.click();a.remove()};
+$("removeVideo").onclick=async()=>{await deleteVideo();$("videoFile").value="";await showSavedVideo()};
+function bestTrainingDay(){let days=["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"],totals=Array(7).fill(0),counts=Array(7).fill(0);Object.entries(db).forEach(([date,x])=>{let total=sum(x.sets.planche)+sum(x.sets.front);if(total>0){let day=new Date(date+"T12:00:00").getDay();totals[day]+=total;counts[day]++}});let best=Math.max(...totals),idx=totals.indexOf(best);if(!best){$("bestDay").textContent="Hali ma’lumot yetarli emas";$("bestDayDetail").textContent="Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.";return}let avg=(best/counts[idx]).toFixed(1);$("bestDay").textContent=days[idx];$("bestDayDetail").textContent=`Jami ${best} set • ${counts[idx]} ta mashg‘ulot • o‘rtacha ${avg} set`}
+
+loadProfile();renderCustomExerciseList();render();paintAvatar();showSavedVideo();
+$("imgBtn").onclick=async()=>{let c=document.createElement("canvas");c.width=1920;c.height=2300;let x=c.getContext("2d");
+x.fillStyle="#101a2e";x.fillRect(0,0,c.width,c.height);x.fillStyle="#edf4ff";x.font="bold 42px Arial";x.fillText("Oylik natijalar: "+$("month").value,40,70);
+let list=[["setPlot","Kunlik jami setlar"],["recPlot","Rekord: "+$("filter").selectedOptions[0].text],["weightPlot","Tana vazni (kg)"]],y=140;
+for(let [id,title] of list){x.fillStyle="#edf4ff";x.font="bold 30px Arial";x.fillText(title,40,y);let svg=$(id).querySelector("svg");
+if(svg){let copy=svg.cloneNode(true);let vb=svg.viewBox.baseVal,hh=Math.round(1860*vb.height/vb.width);copy.removeAttribute("style");copy.setAttribute("width",1860);copy.setAttribute("height",hh);let img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(copy));await img.decode();x.drawImage(img,30,y+15);y+=hh+80}else{x.font="26px Arial";x.fillText("Ma’lumot yo‘q",40,y+60);y+=140}}
+let url=c.toDataURL("image/png");$("preview").src=url;$("preview").hidden=false;let a=document.createElement("a");a.href=url;a.download="grafiklar-"+$("month").value+".png";document.body.appendChild(a);a.click();a.remove()};
+</script>
+<script>
+(function(){
+ const translations = {"en":{"Login":"Login","Ilovaga kirish uchun username va password kiriting.":"Enter your username and password to log in.","Har bir foydalanuvchining login, parol va mashg‘ulotlari Firebase Firestore bulut bazasida saqlanadi.":"Each user's training data is stored separately. This local version works only in this browser/device.","Chiqish":"Log out","Yopish":"Close","Admin Panel":"Admin Panel","Yangi foydalanuvchi username va password yarating.":"Create a new username and password.","Yangi username":"New username","Yangi password":"New password","＋ User yaratish":"＋ Create user","Admin panel orqali yaratilgan akkauntlar Firebase Firestore bazasida saqlanadi va barcha qurilmalarda ishlaydi.":"The Admin Panel is available only on the login screen. Accounts are stored in this browser; a server is required for access across devices.","Shaxsiy progress":"Personal progress","Har bir set —":"Every set —","maqsad sari qadam.":"a step toward your goal.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Manage your Planche and Front Lever training.","◈   Mashg‘ulot":"◈   Training","◎   Profil":"◎   Profile","Sana:":"Date:","Bugun":"Today","Setlar orasidagi dam":"Rest between sets","Boshlash":"Start","Qayta":"Reset","Planche set":"Planche sets","Front Lever set":"Front Lever sets","Jami set":"Total sets","Kun holati":"Day status","Boshlanmagan":"Not started","ENG YAXSHI MASHG‘ULOT KUNI":"BEST TRAINING DAY","Hali ma’lumot yetarli emas":"Not enough data yet","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Your most effective training day will appear after you record workouts.","Tanlangan mashq seti":"Selected exercise sets","Planche kunlik maqsad":"Daily Planche goal","Front Lever kunlik maqsad":"Daily Front Lever goal","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Choose an exercise from the list. Each tap adds one set to the selected discipline. Planche and Front Lever are shown side by side.","Mashg‘ulot bajarildi":"Workout completed","Dam kuni":"Rest day","Shu kunni tozalash":"Clear this day","Kunlik recordlar":"Daily records","Planche record":"Planche record","Front Lever record":"Front Lever record","Gym record (reps + kg)":"Gym record (reps + kg)","Kunlik jami setlar":"Total daily sets","Natijalar":"Results","Davrni tanlang":"Select period","Haftalik":"Weekly","Oylik":"Monthly","Yillik":"Yearly","Sana / yil uchun tayanch sana":"Reference date / year","Rekordlar — har kunlik natija":"Records — daily results","Gym mashqlari — reps va kg":"Gym exercises — reps and kg","🔵 Reps — takrorlar soni":"🔵 Reps — number of repetitions","🟢 Kg — ko‘tarilgan vazn":"🟢 Kg — lifted weight","Reps — har kunlik":"Daily reps","Kg — har kunlik":"Daily kg","Tana vazni (kg)":"Body weight (kg)","Grafiklarni rasm qilib yuklab olish":"Download charts as images","Avtomatik xulosa":"Automatic summary","Ulashish kartasini yaratish":"Create sharing card","Kalendar":"Calendar","Yashil: mashq kuni. Kulrang: dam kuni.":"Green: training day. Gray: rest day.","Bajarilgan kunlar va dam kunlari":"Training days and rest days","Sportchi profili":"Athlete profile","Ma’lumotlaringni kiriting — ilova qurilmangda saqlaydi.":"Enter your details — the app saves them on your device.","Rasm qo‘shish":"Add photo","➕ Yangi mashq yaratish":"➕ Create new exercise","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Create a Planche, Front Lever, or Gym exercise. Gym reps and kg records are saved separately.","Mashq nomi":"Exercise name","Kategoriya":"Category","Gym":"Gym","＋ Yangi kategoriya yaratish":"＋ Create new category","Yangi kategoriya nomi":"New category name","Yangi kategoriya qaysi bo‘limda?":"Which section should this category belong to?","Mashq turi":"Exercise type","Reps — record hisoblanadi":"Reps count as a record","Hold — record hisoblanmaydi":"Hold does not count as a record","＋ Mashqni qo‘shish":"＋ Add exercise","O‘chiriladigan mashqni tanlang":"Select exercise to delete","🗑 Mashqni o‘chirish":"🗑 Delete exercise","O‘chiriladigan kategoriyani tanlang":"Select category to delete","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Delete category and its exercises","Shaxsiy ma’lumotlar":"Personal information","Ism yoki nickname":"Name or nickname","Planche kunlik set":"Daily Planche sets","Front Lever kunlik set":"Daily Front Lever sets","Gym kunlik set":"Daily Gym sets","2 daqiqa":"2 minutes","3 daqiqa":"3 minutes","5 daqiqa":"5 minutes","Vazn sanasi":"Weight date","Bo‘y (sm)":"Height (cm)","Vazn (kg)":"Weight (kg)","Ma’lumotlarni saqlash":"Save information","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Height and weight are used only for calculations and personal tracking.","Bo‘y-vazn hisoblagichi":"Body metrics calculator","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"BMI — body mass index (estimated indicator)","Bo‘y":"Height","Vazn":"Weight","Hisoblash uchun bo‘y va vaznni kiriting.":"Enter height and weight to calculate.","Sportchi media":"Athlete media","Profil rasmi / avatar":"Profile photo / avatar","O‘zingizning rasmingizni yuklang.":"Upload your photo.","Rasm tanlash":"Choose image","Avatarni olib tashlash":"Remove avatar","Mashg‘ulot videosi":"Training video","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"The video is stored on your device and can be downloaded later.","Videoni yuklab olish":"Download video","Videoni o‘chirish":"Delete video","Hozircha video yuklanmagan.":"No video uploaded yet.","Ko‘rinish va shaxsiy uslub":"Appearance and personal style","Mavzu":"Theme","Rang":"Color","Shior":"Motto","Tayyor dizaynlar":"Ready-made designs","Mavzu, asosiy rang va shiorni alohida tanlang.":"Choose the theme, main color, and motto separately.","Sportchi uchun eslatma":"Athlete note","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"For athletes with greater muscle mass, BMI may not fully reflect body composition. This number is not a health diagnosis or target weight.","Ilovani sotib olish":"Buy the app","Til / Language / Язык":"Language","O‘zbekcha":"Uzbek","English":"English","Русский":"Russian","Username":"Username","Password":"Password","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Reps are recorded for Planche and Front Lever. For Gym exercises, reps and lifted weight (kg) are saved separately; Gym weight results also appear in a separate chart.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Reps and kg are shown in separate charts so their scales do not mix. Weekly and monthly views show each day; yearly view shows each month. Tap a point to see the exact date and value.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"YOUR TRAINING SPACE","ATHLETE PROFILE":"ATHLETE PROFILE","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"No sets added yet.","MONTHLY RANK":"MONTHLY RANK","Current month":"Current month","All recorded sets count. Rank updates automatically from this month’s training.":"All recorded sets count. Rank updates automatically from this month’s training.","Yangi mashq yaratish":"Create new exercise","Yangi kategoriya yaratish":"Create new category","Mashqni qo‘shish":"Add exercise","Mashqni o‘chirish":"Delete exercise","Kategoriyani va ichidagi mashqlarni o‘chirish":"Delete category and its exercises","O‘chirish":"Delete","Saqlash":"Save","Reps":"Reps","Hold":"Hold","Soniya":"Seconds","Takror":"Repetitions","Record qiymatini kiriting.":"Enter a record value.","Reps yoki kg qiymatini kiriting.":"Enter a reps or kg value.","Kun":"Day","Oy":"Month","Hafta":"Week","Dam":"Rest","Mashq":"Workout","ATHLETE TRACKER • TRAIN SMART":"ATHLETE TRACKER • TRAIN SMART","Gym mashqini tanlang":"Select a Gym exercise","Masalan: Athlete":"e.g. Athlete","Masalan: Wide Planche Push Ups":"e.g. Wide Planche Push Ups","Masalan: Maltese":"e.g. Maltese","Hali Gym mashqi yaratilmagan.":"No Gym exercises have been created yet.","Takror (reps)":"Repetitions (reps)","Hold (soniya)":"Hold (seconds)","Kecha:":"Yesterday:","Eng yaxshi:":"Best:","Ma’lumot yo‘q":"No data","Jami":"Total","set":"sets","ta mashg‘ulot":"workouts","o‘rtacha":"average","CALISTHENICS TRACKER":"CALISTHENICS TRACKER"},"ru":{"Login":"Вход","Ilovaga kirish uchun username va password kiriting.":"Введите имя пользователя и пароль для входа.","Har bir foydalanuvchining login, parol va mashg‘ulotlari Firebase Firestore bulut bazasida saqlanadi.":"Тренировки каждого пользователя хранятся отдельно. Эта локальная версия работает только в этом браузере/на этом устройстве.","Chiqish":"Выйти","Yopish":"Закрыть","Admin Panel":"Панель администратора","Yangi foydalanuvchi username va password yarating.":"Создайте новое имя пользователя и пароль.","Yangi username":"Новое имя пользователя","Yangi password":"Новый пароль","＋ User yaratish":"＋ Создать пользователя","Admin panel orqali yaratilgan akkauntlar Firebase Firestore bazasida saqlanadi va barcha qurilmalarda ishlaydi.":"Панель администратора доступна только на экране входа. Аккаунты хранятся в этом браузере; для доступа с разных устройств нужен сервер.","Shaxsiy progress":"Личный прогресс","Har bir set —":"Каждый подход —","maqsad sari qadam.":"шаг к вашей цели.","Planche va Front Lever mashg‘ulotlaringni boshqar.":"Управляйте тренировками Planche и Front Lever.","◈   Mashg‘ulot":"◈   Тренировка","◎   Profil":"◎   Профиль","Sana:":"Дата:","Bugun":"Сегодня","Setlar orasidagi dam":"Отдых между подходами","Boshlash":"Старт","Qayta":"Сброс","Planche set":"Подходы Planche","Front Lever set":"Подходы Front Lever","Jami set":"Всего подходов","Kun holati":"Статус дня","Boshlanmagan":"Не начато","ENG YAXSHI MASHG‘ULOT KUNI":"ЛУЧШИЙ ТРЕНИРОВОЧНЫЙ ДЕНЬ","Hali ma’lumot yetarli emas":"Пока недостаточно данных","Mashg‘ulotlar qayd etilgach, eng samarali hafta kuni aniqlanadi.":"Самый эффективный день тренировок появится после записи занятий.","Tanlangan mashq seti":"Подходы выбранного упражнения","Planche kunlik maqsad":"Дневная цель Planche","Front Lever kunlik maqsad":"Дневная цель Front Lever","Mashqni ro‘yxatdan tanlang. Har bosganingizda tanlangan yo‘nalishga bitta set qo‘shiladi. Planche va Front Lever bitta jadvalda yonma-yon.":"Выберите упражнение из списка. Каждое нажатие добавляет один подход в выбранную дисциплину. Planche и Front Lever отображаются рядом.","Mashg‘ulot bajarildi":"Тренировка выполнена","Dam kuni":"День отдыха","Shu kunni tozalash":"Очистить этот день","Kunlik recordlar":"Дневные рекорды","Planche record":"Рекорд Planche","Front Lever record":"Рекорд Front Lever","Gym record (reps + kg)":"Рекорд зала (повторы + кг)","Kunlik jami setlar":"Всего подходов за день","Natijalar":"Результаты","Davrni tanlang":"Выберите период","Haftalik":"За неделю","Oylik":"За месяц","Yillik":"За год","Sana / yil uchun tayanch sana":"Опорная дата / год","Rekordlar — har kunlik natija":"Рекорды — результаты по дням","Gym mashqlari — reps va kg":"Упражнения в зале — повторы и кг","🔵 Reps — takrorlar soni":"🔵 Повторы","🟢 Kg — ko‘tarilgan vazn":"🟢 Поднятый вес, кг","Reps — har kunlik":"Повторы по дням","Kg — har kunlik":"Кг по дням","Tana vazni (kg)":"Вес тела (кг)","Grafiklarni rasm qilib yuklab olish":"Скачать графики как изображения","Avtomatik xulosa":"Автоматический итог","Ulashish kartasini yaratish":"Создать карточку для публикации","Kalendar":"Календарь","Yashil: mashq kuni. Kulrang: dam kuni.":"Зелёный: тренировочный день. Серый: день отдыха.","Bajarilgan kunlar va dam kunlari":"Тренировочные дни и дни отдыха","Sportchi profili":"Профиль спортсмена","Ma’lumotlaringni kiriting — ilova qurilmangda saqlaydi.":"Введите данные — приложение сохранит их на устройстве.","Rasm qo‘shish":"Добавить фото","➕ Yangi mashq yaratish":"➕ Создать упражнение","Planche / Front Lever yoki Gym mashqini yarating. Gym mashqlarida reps va kg recordlari alohida yoziladi.":"Создайте упражнение Planche, Front Lever или Gym. Повторы и кг для Gym записываются отдельно.","Mashq nomi":"Название упражнения","Kategoriya":"Категория","Gym":"Зал","＋ Yangi kategoriya yaratish":"＋ Создать категорию","Yangi kategoriya nomi":"Название новой категории","Yangi kategoriya qaysi bo‘limda?":"К какому разделу относится категория?","Mashq turi":"Тип упражнения","Reps — record hisoblanadi":"Повторы учитываются как рекорд","Hold — record hisoblanmaydi":"Удержание не учитывается как рекорд","＋ Mashqni qo‘shish":"＋ Добавить упражнение","O‘chiriladigan mashqni tanlang":"Выберите упражнение для удаления","🗑 Mashqni o‘chirish":"🗑 Удалить упражнение","O‘chiriladigan kategoriyani tanlang":"Выберите категорию для удаления","🗑 Kategoriyani va ichidagi mashqlarni o‘chirish":"🗑 Удалить категорию и упражнения","Shaxsiy ma’lumotlar":"Личные данные","Ism yoki nickname":"Имя или никнейм","Planche kunlik set":"Подходы Planche в день","Front Lever kunlik set":"Подходы Front Lever в день","Gym kunlik set":"Подходы Gym в день","2 daqiqa":"2 минуты","3 daqiqa":"3 минуты","5 daqiqa":"5 минут","Vazn sanasi":"Дата веса","Bo‘y (sm)":"Рост (см)","Vazn (kg)":"Вес (кг)","Ma’lumotlarni saqlash":"Сохранить данные","Bo‘y va vazn faqat hisob-kitob va shaxsiy kuzatuv uchun ishlatiladi.":"Рост и вес используются только для расчётов и личного отслеживания.","Bo‘y-vazn hisoblagichi":"Показатели тела","BMI — tana massasi indeksi (taxminiy ko‘rsatkich)":"ИМТ — индекс массы тела (примерный показатель)","Bo‘y":"Рост","Vazn":"Вес","Hisoblash uchun bo‘y va vaznni kiriting.":"Введите рост и вес для расчёта.","Sportchi media":"Медиа спортсмена","Profil rasmi / avatar":"Фото профиля / аватар","O‘zingizning rasmingizni yuklang.":"Загрузите своё фото.","Rasm tanlash":"Выбрать изображение","Avatarni olib tashlash":"Удалить аватар","Mashg‘ulot videosi":"Видео тренировки","Video qurilmangizda saqlanadi. Keyin yuklab olishingiz mumkin.":"Видео хранится на устройстве. Позже его можно скачать.","Videoni yuklab olish":"Скачать видео","Videoni o‘chirish":"Удалить видео","Hozircha video yuklanmagan.":"Видео пока не загружено.","Ko‘rinish va shaxsiy uslub":"Внешний вид и стиль","Mavzu":"Тема","Rang":"Цвет","Shior":"Девиз","Tayyor dizaynlar":"Готовые стили","Mavzu, asosiy rang va shiorni alohida tanlang.":"Выберите тему, основной цвет и девиз отдельно.","Sportchi uchun eslatma":"Примечание для спортсмена","Mushak massasi ko‘p bo‘lgan sportchilarda BMI tana tarkibini to‘liq aks ettirmasligi mumkin. Bu raqam sog‘liq tashxisi yoki maqsad vazn emas.":"У спортсменов с большей мышечной массой ИМТ может не отражать состав тела. Это число не является диагнозом или целевым весом.","Ilovani sotib olish":"Купить приложение","Til / Language / Язык":"Язык","O‘zbekcha":"Узбекский","English":"Английский","Русский":"Русский","Username":"Имя пользователя","Password":"Пароль","Planche va Front Lever uchun reps yoziladi. Gym mashqlarida esa reps va ko‘tarilgan vazn (kg) alohida saqlanadi; Gym kilogramm natijalari ham o‘z grafigida ko‘rinadi.":"Для Planche и Front Lever записываются повторы. Для Gym повторы и поднятый вес (кг) сохраняются отдельно; результаты веса Gym также отображаются на отдельном графике.","Reps va kg alohida grafiklarda ko‘rsatiladi — shkalalar aralashmaydi. Haftalik va oylikda har kun, yillikda har oy natijasi chiqadi. Nuqtani bossangiz, aniq sana va qiymat ko‘rinadi.":"Повторы и кг отображаются на отдельных графиках, чтобы шкалы не смешивались. В недельном и месячном режиме показываются дни, в годовом — месяцы. Нажмите на точку, чтобы увидеть точную дату и значение.","CALISTHENICS":"CALISTHENICS","YOUR TRAINING SPACE":"ВАШЕ ТРЕНИРОВОЧНОЕ ПРОСТРАНСТВО","ATHLETE PROFILE":"ПРОФИЛЬ СПОРТСМЕНА","Planche":"Planche","Front Lever":"Front Lever","Calisthenics Tracker":"Calisthenics Tracker","Hali set qo‘shilmagan.":"Подходы ещё не добавлены.","Current month":"Текущий месяц","All recorded sets count. Rank updates automatically from this month’s training.":"Учитываются все записанные подходы. Ранг обновляется автоматически по тренировкам этого месяца.","Yangi mashq yaratish":"Создать упражнение","Yangi kategoriya yaratish":"Создать категорию","Mashqni qo‘shish":"Добавить упражнение","Mashqni o‘chirish":"Удалить упражнение","Kategoriyani va ichidagi mashqlarni o‘chirish":"Удалить категорию и упражнения","O‘chirish":"Удалить","Saqlash":"Сохранить","Reps":"Повторы","Hold":"Удержание","Soniya":"Секунды","Takror":"Повторения","Record qiymatini kiriting.":"Введите значение рекорда.","Reps yoki kg qiymatini kiriting.":"Введите количество повторов или вес в кг.","Kun":"День","Oy":"Месяц","Hafta":"Неделя","Dam":"Отдых","Mashq":"Тренировка","ATHLETE TRACKER • TRAIN SMART":"ТРЕКЕР СПОРТСМЕНА • ТРЕНИРУЙТЕСЬ УМНО","Gym mashqini tanlang":"Выберите упражнение Gym","Masalan: Athlete":"например: Athlete","Masalan: Wide Planche Push Ups":"например: Wide Planche Push Ups","Masalan: Maltese":"например: Maltese","Hali Gym mashqi yaratilmagan.":"Упражнения Gym ещё не созданы.","Takror (reps)":"Повторения (reps)","Hold (soniya)":"Удержание (секунды)","Kecha:":"Вчера:","Eng yaxshi:":"Лучший результат:","Ma’lumot yo‘q":"Нет данных","Jami":"Всего","set":"подходов","ta mashg‘ulot":"тренировок","o‘rtacha":"в среднем","CALISTHENICS TRACKER":"ТРЕКЕР CALISTHENICS"},"uz":{}};
+ const STORE='calisthenics_ui_language_v3';
+ let current='uz';
+ const originals=new WeakMap();
+ const skip='script,style,option,select#plancheSelect,select#frontSelect,select#gymKgFilter,#exerciseList,#customExerciseName,#newCategoryName,[data-exercise-name]';
+ function translate(){
+   const dict=translations[current]||{};
+   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+   const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+   for(const node of nodes){
+     const el=node.parentElement; if(!el||el.closest(skip)) continue;
+     if(!originals.has(node)) originals.set(node,node.nodeValue);
+     const raw=originals.get(node); const key=raw.trim(); if(!key) continue;
+     let value=dict[key];
+     if(value===undefined){
+       // Translate a text node even when punctuation/spacing differs, without touching embedded exercise labels.
+       const trimmed=key.replace(/[：:]$/,'');
+       if(dict[trimmed]!==undefined) value=dict[trimmed]+(key.endsWith(':')?':':'');
+     }
+     if(current==='uz') node.nodeValue=raw;
+     else if(value!==undefined){ const lead=raw.match(/^\s*/)[0], tail=raw.match(/\s*$/)[0]; node.nodeValue=lead+value+tail; }
+   }
+   document.documentElement.lang=current;
+   ['loginLanguage','appLanguage'].forEach(id=>{const x=document.getElementById(id);if(x)x.value=current;});
+ }
+ window.setTrackerLanguage=function(value){
+   if(!['uz','en','ru'].includes(value)) return;
+   current=value; try{localStorage.setItem(STORE,value);}catch(e){} translate();
+ };
+ function init(){
+   try{const saved=localStorage.getItem(STORE);if(saved&&['uz','en','ru'].includes(saved))current=saved;}catch(e){}
+   const login=document.getElementById('loginLanguage'), app=document.getElementById('appLanguage');
+   if(login)login.addEventListener('change',()=>window.setTrackerLanguage(login.value));
+   if(app)app.addEventListener('change',()=>window.setTrackerLanguage(app.value));
+   translate();
+   // Re-translate newly rendered interface labels; original exercise names remain excluded.
+   const obs=new MutationObserver(()=>translate()); obs.observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7GY6dsV_IFxHHtPi3TcFY_ngvFtjGC6w",
+    authDomain: "mardononlinecoaching.firebaseapp.com",
+    projectId: "mardononlinecoaching",
+    storageBucket: "mardononlinecoaching.firebasestorage.app",
+    messagingSenderId: "412803661369",
+    appId: "1:412803661369:web:85845627cf8642d26257e8",
+    measurementId: "G-ZLH30BPY8R"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const fsDb = getFirestore(app);
+  window.firebaseApp = app;
+  window.firebaseAnalytics = analytics;
+  window.firebaseDb = fsDb;
+
+  const ACTIVE_KEY = "ct_auth_active_user_v1";
+  const rawSet = Storage.prototype.setItem;
+
+  // Create user in Firestore
+  window.__firestoreCreateUser = async (username, password) => {
+    try {
+      const ref = doc(fsDb, "ct_users", username);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        return { ok: false, error: "Bu username band." };
+      }
+      await setDoc(ref, {
+        username,
+        password,
+        role: "user",
+        createdAt: new Date().toISOString()
+      });
+      return { ok: true };
+    } catch (e) {
+      console.error("Firestore createUser error:", e);
+      return { ok: false, error: "Firestore xatosi: " + (e.message || e) };
+    }
+  };
+
+  // List all users from Firestore
+  window.__firestoreListUsers = async () => {
+    const snap = await getDocs(collection(fsDb, "ct_users"));
+    const list = [];
+    snap.forEach((d) => {
+      const data = d.data();
+      if (data && data.role !== "admin") list.push(d.id);
+    });
+    return list.sort();
+  };
+
+  // Delete user and their data from Firestore
+  window.__firestoreDeleteUser = async (username) => {
+    try {
+      await deleteDoc(doc(fsDb, "ct_users", username));
+      await deleteDoc(doc(fsDb, "ct_data", username));
+    } catch (e) {
+      console.error("Firestore deleteUser error:", e);
+    }
+  };
+
+  // Login using Firestore & pull user's saved workouts/profile
+  window.__firestoreLogin = async (username, password) => {
+    try {
+      const ref = doc(fsDb, "ct_users", username);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        return { ok: false, error: "Username yoki password noto‘g‘ri." };
+      }
+      const data = snap.data();
+      if (data.password !== password || data.role === "admin") {
+        return { ok: false, error: "Username yoki password noto‘g‘ri." };
+      }
+      // Pull cloud data into localStorage before reloading
+      const dataRef = doc(fsDb, "ct_data", username);
+      const dataSnap = await getDoc(dataRef);
+      if (dataSnap.exists()) {
+        const cloud = dataSnap.data();
+        if (cloud.tracker) {
+          rawSet.call(localStorage, "ct_user_" + username + "__calisthenicsTrackerV2", cloud.tracker);
+        }
+        if (cloud.profile) {
+          rawSet.call(localStorage, "ct_user_" + username + "__calisthenicsAthleteProfile", cloud.profile);
+        }
+      }
+      return { ok: true };
+    } catch (e) {
+      console.error("Firestore login error:", e);
+      return { ok: false, error: "Serverga ulanib bo‘lmadi: " + (e.message || e) };
+    }
+  };
+
+  // Debounced sync to Firestore whenever workouts or profile change
+  let syncTimer = null;
+  let pending = {};
+  window.__firestoreSyncUserData = (username, key, val) => {
+    if (key === "calisthenicsTrackerV2") pending.tracker = val;
+    if (key === "calisthenicsAthleteProfile") pending.profile = val;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      try {
+        const payload = { ...pending, updatedAt: new Date().toISOString() };
+        pending = {};
+        await setDoc(doc(fsDb, "ct_data", username), payload, { merge: true });
+      } catch (e) {
+        console.error("Firestore sync error:", e);
+      }
+    }, 600);
+  };
+
+  // On page load, if already logged in, pull latest cloud data silently
+  const activeUser = Storage.prototype.getItem.call(localStorage, ACTIVE_KEY);
+  if (activeUser && activeUser !== "__locked__") {
+    getDoc(doc(fsDb, "ct_data", activeUser)).then((snap) => {
+      if (!snap.exists()) return;
+      const cloud = snap.data();
+      let changed = false;
+      const tKey = "ct_user_" + activeUser + "__calisthenicsTrackerV2";
+      const pKey = "ct_user_" + activeUser + "__calisthenicsAthleteProfile";
+      if (cloud.tracker && cloud.tracker !== Storage.prototype.getItem.call(localStorage, tKey)) {
+        rawSet.call(localStorage, tKey, cloud.tracker);
+        changed = true;
+      }
+      if (cloud.profile && cloud.profile !== Storage.prototype.getItem.call(localStorage, pKey)) {
+        rawSet.call(localStorage, pKey, cloud.profile);
+        changed = true;
+      }
+      if (changed) {
+        try {
+          if (typeof db !== "undefined") db = JSON.parse(cloud.tracker || "{}");
+          if (typeof loadProfile === "function") loadProfile();
+          if (typeof render === "function") render();
+        } catch (e) {}
+      }
+    }).catch(() => {});
+  }
+</script>
+
+</body></html>
