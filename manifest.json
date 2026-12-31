@@ -1,6 +1,6 @@
 {
-  "name": "WaWorkout",
-  "short_name": "WaWorkout",
+  "name": "SherbekCoaching",
+  "short_name": "SherbekCoaching",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
