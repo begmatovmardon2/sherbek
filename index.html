@@ -2276,7 +2276,7 @@ value.onchange=()=>{
  ["training","plan","exercises","myExercises","records","analytics","rank","profile","settings"].forEach(key=>{const b=nav.querySelector(`[data-page="${key}"]`);if(b)nav.appendChild(b)});
  nav.querySelector('[data-page="plan"]')?.remove();
  window.showAppPage=function(key){
-   const freePages=["training","myExercises","exercises","rank","profile","settings"];
+   const freePages=["training","myExercises","exercises","profile","settings"];
    if(!freePages.includes(key) && window.__premiumAccess!==true){showPremiumLock();return;}
    document.getElementById("premiumLockOverlay")?.remove();
    Object.entries(pages).forEach(([name,el])=>el.classList.toggle("active",name===key));
